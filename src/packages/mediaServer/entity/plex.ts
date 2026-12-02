@@ -8,6 +8,7 @@ import {
   AbstractMediaServer,
   IMediaServerBaseConfig,
   IMediaServerItem,
+  IMediaServerLibrary,
   IMediaServerMetadata,
   IMediaServerOverview,
   IMediaServerOverviewOptions,
@@ -164,6 +165,29 @@ interface IPlexSearchItem {
 
 interface IPlexRecentlyAddedItem extends Omit<IPlexSearchItem, "Media"> {
   parentTitle?: string; // 父标题，可能是系列名称
+}
+
+interface IPlexSection {
+  key: string;
+  title: string;
+  type?: string;
+  thumb?: string;
+}
+
+interface IPlexWatchlistItem {
+  ratingKey?: string;
+  key?: string;
+  type?: string;
+  title?: string;
+  originalTitle?: string;
+  summary?: string;
+  year?: number;
+  thumb?: string;
+  duration?: number;
+  audienceRating?: number;
+  publicPagesURL?: string;
+  Genre?: Array<{ tag: string }>;
+  Guid?: Array<{ id: string }>;
 }
 
 interface IPlexSearchData<T = IPlexSearchItem> {
@@ -442,6 +466,7 @@ export default class Plex extends AbstractMediaServer<IPlexConfig> {
   private buildPlexMediaItem(
     item: IPlexSearchItem | IPlexRecentlyAddedItem,
     serverIdentity: string | undefined,
+    withParentTitle = true,
   ): IMediaServerItem<IPlexSearchItem | IPlexRecentlyAddedItem> {
     const media = (item as IPlexSearchItem).Media?.[0];
     const part = media?.Part?.[0];
@@ -452,13 +477,12 @@ export default class Plex extends AbstractMediaServer<IPlexConfig> {
     const plexBitrate = videoStream?.bitrate ?? media?.bitrate;
     const isPlayed = (item.viewCount ?? 0) > 0;
     const detailUrl = `${this.webBaseUrl}#!/server/${serverIdentity}/details?key=${encodeURIComponent(item.key.replace(/\/children$/, ""))}`;
+    const parentTitle = (item as IPlexRecentlyAddedItem).parentTitle;
 
     return {
       server: this.config.id!,
       id: this.getPlexItemId(item),
-      // @ts-expect-error
-      // 原因：SearchItem / RecentlyAddedItem 联合类型下 title 等字段可选，取值为 string | undefined，运行时由类型定义兜底
-      name: item.parentTitle ? `${item.parentTitle} (${item.title})` : item.title,
+      name: withParentTitle && parentTitle ? `${parentTitle} (${item.title})` : item.title,
       url: detailUrl,
       type: item.type.charAt(0).toUpperCase() + item.type.slice(1),
       description: item.summary || (item as IPlexRecentlyAddedItem).parentSummary || "",
@@ -553,6 +577,81 @@ export default class Plex extends AbstractMediaServer<IPlexConfig> {
       },
       raw: item, // Store the raw data for reference
     };
+  }
+
+  public override async getResumeItems(limit = 24): Promise<IMediaServerItem[] | undefined> {
+    const identity = await this.getServerIdentity();
+    if (!identity) return undefined;
+
+    const { data } = await this.request<IPlexJsonResponse<IPlexSearchData<IPlexRecentlyAddedItem>>>("/library/onDeck", {
+      params: { "X-Plex-Container-Start": 0, "X-Plex-Container-Size": limit, includeGuids: 1 },
+    });
+    const items = (data?.MediaContainer?.Metadata ?? [])
+      .filter((item) => item.type === "movie" || item.type === "episode")
+      .slice(0, limit);
+    return await mapWithConcurrency(items, 4, async (item) => {
+      const mapped = this.buildPlexMediaItem(item, identity, false);
+      mapped.poster = await this.getPoster(item.thumb ?? item.parentThumb);
+      return mapped;
+    });
+  }
+
+  public override async getFavoriteItems(limit = 48): Promise<IMediaServerItem[]> {
+    // 观看列表属于 Plex 账号，在 Plex Discover 云端读取。PMS 只代理图片。
+    const { data } = await axios.request<IPlexJsonResponse<IPlexSearchData<IPlexWatchlistItem>>>({
+      baseURL: "https://discover.provider.plex.tv",
+      url: "/library/sections/watchlist/all",
+      method: "GET",
+      responseType: "json",
+      timeout: this.config.timeout,
+      params: { "X-Plex-Container-Start": 0, "X-Plex-Container-Size": limit, includeGuids: 1 },
+      headers: {
+        Accept: "application/json",
+        "X-Plex-Token": this.config.auth.apikey,
+        "X-Plex-Client-Identifier": "chenbinpt-media-server",
+      },
+    });
+    return await mapWithConcurrency((data?.MediaContainer?.Metadata ?? []).slice(0, limit), 4, async (item) => {
+      const key = item.key ?? `/library/metadata/${item.ratingKey ?? ""}`;
+      const publicUrl =
+        item.publicPagesURL && /^https:\/\/watch\.plex\.tv\//i.test(item.publicPagesURL)
+          ? item.publicPagesURL
+          : `${this.webBaseUrl}#!/provider/tv.plex.provider.discover/details?key=${encodeURIComponent(key)}`;
+      const poster =
+        item.thumb && /^https:\/\/metadata-static\.plex\.tv\//i.test(item.thumb)
+          ? await this.getPoster(item.thumb)
+          : "";
+      return {
+        server: this.config.id!,
+        // Discover 的条目 ID 与 PMS 的本地详情 ID 属于不同命名空间。
+        name: item.title ?? item.originalTitle ?? "",
+        url: publicUrl,
+        type: item.type === "movie" ? "Movie" : item.type === "show" ? "Series" : (item.type ?? "Video"),
+        description: item.summary ?? "",
+        duration: item.duration ? item.duration / 1000 : undefined,
+        poster,
+        tags: item.Genre?.map(({ tag }) => ({ name: tag, url: "" })),
+        rating: item.audienceRating,
+        productionYear: item.year,
+        providerIds: this.parseProviderIds(item.Guid),
+        user: { IsFavorite: true, IsPlayed: false },
+        raw: item,
+      };
+    });
+  }
+
+  public override async getLibraries(): Promise<IMediaServerLibrary[] | undefined> {
+    const identity = await this.getServerIdentity();
+    if (!identity) return undefined;
+
+    const { data } = await this.request<IPlexJsonResponse<{ Directory?: IPlexSection[] }>>("/library/sections");
+    return await mapWithConcurrency(data?.MediaContainer?.Directory ?? [], 4, async (section) => ({
+      id: section.key,
+      name: section.title,
+      url: `${this.webBaseUrl}#!/server/${encodeURIComponent(identity)}/library/sections/${encodeURIComponent(section.key)}/all`,
+      collectionType: section.type,
+      poster: await this.getPoster(section.thumb),
+    }));
   }
 
   public override async getSearchResult(

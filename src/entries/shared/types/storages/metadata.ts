@@ -77,6 +77,7 @@ export type TMediaServerKey = string;
 export interface IMediaServerMetadata extends IMediaServerBaseConfig {
   id: TMediaServerKey;
   enabled: boolean;
+  sortIndex?: number;
   [key: string]: any; // 其他配置项
 }
 

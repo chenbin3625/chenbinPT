@@ -17,6 +17,7 @@ import type {
 import type {
   IMediaServerId,
   IMediaServerItem,
+  IMediaServerLibrary,
   IMediaServerOverview,
   IMediaServerSearchOptions,
   IMediaServerSearchResult,
@@ -218,6 +219,9 @@ interface ProtocolMap {
   getMediaServerItemDetail(data: { mediaServerId: IMediaServerId; itemId: string }): IMediaServerItem | null;
   /** 调研 C14 / C20：按需生成媒体库概览（整库遍历与聚合都在 offscreen 里完成，只回传统计结果） */
   getMediaServerOverview(data: { mediaServerId: IMediaServerId; maxItems?: number }): IMediaServerOverview | null;
+  getMediaServerResumeItems(data: { mediaServerId: IMediaServerId }): IMediaServerItem[] | null;
+  getMediaServerFavoriteItems(data: { mediaServerId: IMediaServerId }): IMediaServerItem[] | null;
+  getMediaServerLibraries(data: { mediaServerId: IMediaServerId }): IMediaServerLibrary[] | null;
   /** 内容脚本社交页查重：只返回脱敏后的库内命中摘要，不暴露媒体服务器地址与凭据 */
   checkMediaServerBySocialInfo(data: {
     title?: string;
@@ -395,6 +399,9 @@ export const offscreenMessageTypes = new Set<keyof ProtocolMap>([
   "getMediaServerSearchResult",
   "getMediaServerItemDetail",
   "getMediaServerOverview",
+  "getMediaServerResumeItems",
+  "getMediaServerFavoriteItems",
+  "getMediaServerLibraries",
   "checkMediaServerBySocialInfo",
   "getSearchResultSnapshotData",
   "saveSearchResultSnapshotData",
@@ -686,6 +693,9 @@ export const retryableOffscreenMessageTypes = new Set<keyof ProtocolMap>([
   // 媒体库条目详情是只读查询；媒体库概览（getMediaServerOverview）虽然也只读，但它是用户显式确认后
   // 才发起的整库遍历（有被服务器判定为滥用的风险），静默重发会让遍历再跑一遍，因此不在白名单内
   "getMediaServerItemDetail",
+  "getMediaServerResumeItems",
+  "getMediaServerFavoriteItems",
+  "getMediaServerLibraries",
   "checkMediaServerBySocialInfo",
   "getSearchResultSnapshotData",
   // 2.3 下载器 / 下载历史的只读查询（所有 set/pause/resume/recheck/move/delete/add/remove 都不在此列）

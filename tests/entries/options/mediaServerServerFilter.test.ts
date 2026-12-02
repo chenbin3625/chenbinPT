@@ -53,6 +53,84 @@ function setupServers() {
   reactiveMetadata.getMediaServers = [servers.m1, servers.m2];
 }
 
+it("媒体中心保留旧搜索链接，并按优先级展示媒体库和单台刷新", async () => {
+  setupServers();
+  reactiveMetadata.mediaServers.m2.sortIndex = 150;
+  sendMessageMock.mockReset().mockImplementation(async (type: string, data: { mediaServerId: string }) => {
+    if (type === "getMediaServerResumeItems" && data.mediaServerId === "m2") {
+      return [
+        {
+          id: "episode",
+          name: "Episode 2",
+          seriesName: "Series name",
+          server: "m2",
+          type: "Episode",
+          url: "https://media.example/episode",
+        },
+      ];
+    }
+    if (type !== "getMediaServerLibraries") return [];
+    return [
+      {
+        id: `library-${data.mediaServerId}`,
+        name: `Library ${data.mediaServerId}`,
+        url: "https://media.example/library",
+      },
+    ];
+  });
+  const { createRouter, createMemoryHistory, RouterView } = await import("vue-router");
+  const { routes } = await import("@/options/plugins/router.ts");
+  const { mountOptionsView } = await import("../../helpers/optionsView.ts");
+  const router = createRouter({ routes, history: createMemoryHistory() });
+
+  await router.push("/media-server-entity");
+  const view = mountOptionsView(RouterView, {
+    plugins: [
+      router,
+      {
+        install(app) {
+          app.directive("scroll", () => undefined);
+        },
+      },
+    ],
+  });
+  try {
+    await view.settle(60);
+    expect(router.currentRoute.value.name).toBe("MediaServerEntity");
+    expect(view.$(".media-library-search")).not.toBeNull();
+
+    expect(view.$$("[role='tab']").map((tab) => tab.textContent?.trim())).toEqual([
+      "搜索",
+      "继续播放",
+      "收藏",
+      "媒体库",
+    ]);
+    await router.push({ name: "MediaServerLibrary" });
+
+    await vi.waitFor(() => {
+      expect(router.currentRoute.value.path).toBe("/media-server/library");
+      expect(view.$$(".media-server-group h2").map((item) => item.textContent)).toEqual(["Plex-2", "Emby-1"]);
+      expect(view.$$(".media-server-library strong").map((item) => item.textContent)).toEqual([
+        "Library m2",
+        "Library m1",
+      ]);
+    });
+
+    sendMessageMock.mockClear();
+    view.$<HTMLButtonElement>('.media-server-group button[aria-label="刷新 Plex-2"]')!.click();
+    await vi.waitFor(() => {
+      expect(sendMessageMock.mock.calls).toEqual([["getMediaServerLibraries", { mediaServerId: "m2" }]]);
+    });
+
+    await router.push({ name: "MediaServerContinueWatching" });
+    await vi.waitFor(() => {
+      expect(view.$('[title="Series name · Episode 2"] .media-card-episode')?.textContent).toBe("Episode 2");
+    });
+  } finally {
+    view.unmount();
+  }
+});
+
 describe("排队中的搜索任务按最新筛选发请求", () => {
   it("排队期间被取消勾选的服务器不再收到请求", async () => {
     setupServers();

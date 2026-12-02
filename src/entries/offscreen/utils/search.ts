@@ -140,6 +140,21 @@ onMessage("getMediaServerOverview", async ({ data: { mediaServerId, maxItems } }
   return (await mediaServer.getLibraryOverview({ maxItems })) ?? null;
 });
 
+onMessage("getMediaServerResumeItems", async ({ data: { mediaServerId } }) => {
+  const mediaServer = await getMediaServerById(mediaServerId);
+  return (await mediaServer.getResumeItems()) ?? null;
+});
+
+onMessage("getMediaServerFavoriteItems", async ({ data: { mediaServerId } }) => {
+  const mediaServer = await getMediaServerById(mediaServerId);
+  return (await mediaServer.getFavoriteItems()) ?? null;
+});
+
+onMessage("getMediaServerLibraries", async ({ data: { mediaServerId } }) => {
+  const mediaServer = await getMediaServerById(mediaServerId);
+  return (await mediaServer.getLibraries()) ?? null;
+});
+
 type TSanitizedMediaMatch = {
   serverName: string;
   serverType: string;

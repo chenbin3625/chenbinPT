@@ -51,6 +51,7 @@ const showDeleteDialog = ref<boolean>(false);
 
 const fullTableHeader = [
   { title: t("common.type"), key: "type", align: "center" },
+  { title: t("common.sortIndex"), key: "sortIndex", align: "center" },
   { title: t("SetDownloader.common.name"), key: "name", align: "start" },
   { title: t("SetDownloader.common.address"), key: "address", align: "start" },
   { title: t("SetMediaServer.Index.status"), key: "status", align: "center", sortable: false },
@@ -108,6 +109,7 @@ const columns = computed(() => {
     fullTableHeader.map((header) => {
       const key = String(header.key);
       const compare = (a: Record<string, any>, b: Record<string, any>) => {
+        if (key === "sortIndex") return (a.sortIndex ?? 100) - (b.sortIndex ?? 100);
         const left = get(a, key);
         const right = get(b, key);
         if (typeof left === "number" && typeof right === "number") return left - right;
@@ -197,6 +199,10 @@ function pruneTableSelected() {
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'type'">
           <a-avatar :alt="record.type" :src="getMediaServerIcon(record.type)" />
+        </template>
+
+        <template v-else-if="column.key === 'sortIndex'">
+          {{ record.sortIndex ?? 100 }}
         </template>
 
         <template v-else-if="column.key === 'address'">

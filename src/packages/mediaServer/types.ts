@@ -240,6 +240,14 @@ export interface IMediaServerOverview {
   recentlyAdded: Array<{ name: string; dateCreated?: string }>;
 }
 
+export interface IMediaServerLibrary {
+  id: string;
+  name: string;
+  url: string;
+  collectionType?: string;
+  poster?: string;
+}
+
 export interface IMediaServerSearchResult<RAW = any> {
   status: EResultParseStatus; // 状态码
 
@@ -281,6 +289,19 @@ export abstract class AbstractMediaServer<T extends IMediaServerBaseConfig = IMe
    * 调用方沿用列表条目的海报即可，不必再跨消息边界搬一份。
    */
   public async getItemDetail(_itemId: string): Promise<IMediaServerItem | undefined> {
+    return undefined;
+  }
+
+  /** 返回 undefined 表示该服务器或当前配置不支持此视图。 */
+  public async getResumeItems(_limit = 24): Promise<IMediaServerItem[] | undefined> {
+    return undefined;
+  }
+
+  public async getFavoriteItems(_limit = 48): Promise<IMediaServerItem[] | undefined> {
+    return undefined;
+  }
+
+  public async getLibraries(): Promise<IMediaServerLibrary[] | undefined> {
     return undefined;
   }
 

@@ -2,6 +2,7 @@ import {
   AbstractMediaServer,
   IMediaServerBaseConfig,
   IMediaServerItem,
+  IMediaServerLibrary,
   IMediaServerMetadata,
   IMediaServerOverview,
   IMediaServerOverviewOptions,
@@ -137,6 +138,14 @@ interface IFnOSNativeItem {
 interface IFnOSItemList {
   total?: number;
   list?: IFnOSNativeItem[];
+}
+
+interface IFnOSLibrary {
+  guid: string;
+  name: string;
+  category?: string;
+  poster?: string;
+  posters?: string[];
 }
 
 /** 飞牛接口的业务错误（HTTP 200 但 code != 0） */
@@ -584,13 +593,13 @@ export default class FnOS extends AbstractMediaServer<IFnOSConfig> {
     }
   }
 
-  private async getPoster(item: IFnOSNativeItem): Promise<string> {
+  private async getPoster(item: Pick<IFnOSNativeItem, "poster" | "posters">, width = 256): Promise<string> {
     const posterPath = item.poster || item.posters;
     if (!posterPath) {
       return "";
     }
 
-    const cacheKey = `${this.cacheKey}|${posterPath}`;
+    const cacheKey = `${this.cacheKey}|${posterPath}|${width}`;
     const cachedPosterUrl = FnOS.posterUrlCache.get(cacheKey);
     if (cachedPosterUrl) {
       return cachedPosterUrl;
@@ -603,7 +612,7 @@ export default class FnOS extends AbstractMediaServer<IFnOSConfig> {
       const imagePath = `${FNOS_API_PATH}/sys/img${normalizedPosterPath}`;
       const response = await axios.request<Blob | ArrayBuffer>({
         baseURL: this.origin,
-        url: `${imagePath}?w=256`,
+        url: `${imagePath}?w=${width}`,
         method: "GET",
         responseType: "blob",
         timeout: this.config.timeout,
@@ -674,7 +683,7 @@ export default class FnOS extends AbstractMediaServer<IFnOSConfig> {
   }
 
   private isPlayed(item: IFnOSNativeItem): boolean {
-    return item.watched === 1 || item.is_watched === 1 || (item.ts ?? 0) > 0 || (item.watched_ts ?? 0) > 0;
+    return item.watched === 1 || item.is_watched === 1;
   }
 
   /** 纯同步映射（不发请求）：概览遍历只做统计，不需要拉取海报 */
@@ -762,6 +771,30 @@ export default class FnOS extends AbstractMediaServer<IFnOSConfig> {
       // 详情拿不到就只展示列表已有的信息
     }
     return undefined;
+  }
+
+  public override async getResumeItems(limit = 24): Promise<IMediaServerItem[]> {
+    const data = await this.request<IFnOSNativeItem[]>("/play/list");
+    return await mapWithConcurrency((data ?? []).slice(0, limit), 4, (item) => this.buildMediaItem(item));
+  }
+
+  public override async getFavoriteItems(limit = 48): Promise<IMediaServerItem[]> {
+    const data = await this.request<IFnOSItemList>("/favorite/list", {
+      method: "POST",
+      data: { page: 1, page_size: limit },
+    });
+    return await mapWithConcurrency((data?.list ?? []).slice(0, limit), 4, (item) => this.buildMediaItem(item));
+  }
+
+  public override async getLibraries(): Promise<IMediaServerLibrary[]> {
+    const data = await this.request<IFnOSLibrary[]>("/mdb/list");
+    return await mapWithConcurrency(data ?? [], 4, async (library) => ({
+      id: library.guid,
+      name: library.name,
+      url: `${this.webBaseUrl}/library/${encodeURIComponent(library.guid)}`,
+      collectionType: library.category,
+      poster: await this.getPoster({ poster: library.posters?.[0] || library.poster }, 320),
+    }));
   }
 
   /**

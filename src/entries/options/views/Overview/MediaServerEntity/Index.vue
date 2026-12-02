@@ -1,33 +1,24 @@
 <script setup lang="ts">
-import {
-  ExportOutlined,
-  HeartFilled,
-  InfoCircleOutlined,
-  SearchOutlined,
-  StarFilled,
-  VideoCameraOutlined,
-} from "@ant-design/icons-vue";
+import { SearchOutlined } from "@ant-design/icons-vue";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { useIntersectionObserver, useThrottleFn } from "@vueuse/core";
 import { isEmpty } from "es-toolkit/compat";
-import { getMediaServerIcon, type IMediaServerItem } from "@ptd/mediaServer";
+import type { IMediaServerItem } from "@ptd/mediaServer";
 import { EResultParseStatus } from "@ptd/site";
 
 import { useRuntimeStore } from "@/options/stores/runtime.ts";
 import { useMetadataStore } from "@/options/stores/metadata.ts";
 import { useConfigStore } from "@/options/stores/config.ts";
-import { formatSize } from "@/options/utils.ts";
 
 import PageSkeleton from "@/options/components/PageSkeleton.vue";
 import NoDataPlaceholder from "@/options/components/NoDataPlaceholder.vue";
 import ItemInformationDialog from "./ItemInformationDialog.vue";
-import PlayedStateIcon from "./PlayedStateIcon.vue";
+import MediaServerItemCard from "./MediaServerItemCard.vue";
 import ServerFilterChips from "./ServerFilterChips.vue";
 
 import { doSearch, resetSearchingStateIfIdle, searchMediaServerIds } from "./utils.ts";
-import { seriesText, videoRangeBadge, videoSummary } from "./itemDisplay.ts";
 
 const { t } = useI18n();
 const route = useRoute();
@@ -40,7 +31,6 @@ const search = ref<string>(
   typeof route.query.search === "string" ? route.query.search : runtimeStore.mediaServerSearch.searchKey,
 );
 const isComposing = ref(false);
-const failedPosters = ref(new Set<string>());
 const hoverItemUrl = ref<string | null>(null);
 
 const enabledMediaServerIds = computed(() => metadataStore.getEnabledMediaServers.map((mediaServer) => mediaServer.id));
@@ -95,7 +85,6 @@ watch(
   () => runtimeStore.mediaServerSearch.searchResult,
   () => {
     visibleResultCount.value = mediaServerVisiblePageSize;
-    failedPosters.value.clear();
   },
 );
 
@@ -235,147 +224,14 @@ onUnmounted(() => {
     />
 
     <div v-if="filteredSearchResult.length > 0" class="media-library-grid">
-      <article v-for="item in visibleSearchResults" :key="item.url" class="masonry-item media-card">
-        <a-popover
-          :trigger="['hover', 'focus']"
-          placement="rightTop"
-          :mouse-enter-delay="0.3"
-          :destroy-tooltip-on-hide="true"
-          :open="hoverItemUrl === item.url && !showItemInformationDialog"
-          @open-change="
-            (open: boolean) => (hoverItemUrl = open ? item.url : hoverItemUrl === item.url ? null : hoverItemUrl)
-          "
-        >
-          <template #content>
-            <div class="media-hover-preview">
-              <strong>{{ item.name }}</strong>
-              <div class="media-hover-summary">{{ item.description || t("MediaServerEntity.noDescription") }}</div>
-              <div class="media-hover-links">
-                <a-button
-                  v-for="externalUrl in item.externalUrls ?? []"
-                  :key="externalUrl.url"
-                  :href="externalUrl.url"
-                  size="small"
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                >
-                  {{ externalUrl.name }}
-                  <ExportOutlined />
-                </a-button>
-              </div>
-              <a-flex :gap="8">
-                <a-button type="primary" @click="showItemInformation(item)">
-                  <template #icon><InfoCircleOutlined /></template>
-                  {{ t("MediaServerEntity.detail") }}
-                </a-button>
-                <a-button :href="item.url" target="_blank" rel="noopener noreferrer nofollow">
-                  <template #icon><ExportOutlined /></template>
-                  {{ t("common.visit") }}
-                </a-button>
-              </a-flex>
-            </div>
-          </template>
-          <button
-            type="button"
-            class="media-poster-button"
-            :aria-label="`${t('MediaServerEntity.detail')}: ${item.name}`"
-            @click="showItemInformation(item)"
-          >
-            <img
-              v-if="item.poster && !failedPosters.has(item.url)"
-              :src="item.poster"
-              alt=""
-              loading="lazy"
-              decoding="async"
-              @error="failedPosters.add(item.url)"
-            />
-            <span v-else class="media-poster-fallback">
-              <VideoCameraOutlined />
-              <span>{{ t("MediaServerEntity.noPoster") }}</span>
-            </span>
-            <span
-              v-if="item.user?.IsPlayed || item.user?.playedPercentage || item.user?.IsFavorite"
-              class="media-card-user"
-            >
-              <PlayedStateIcon
-                v-if="item.user?.IsPlayed || item.user?.playedPercentage"
-                :is-played="item.user?.IsPlayed"
-                :percent="item.user?.playedPercentage"
-              />
-              <HeartFilled v-if="item.user?.IsFavorite" class="media-card-favorite" />
-            </span>
-            <span v-if="typeof item.rating === 'number'" class="media-card-rating">
-              <StarFilled /> {{ item.rating.toFixed(1) }}
-            </span>
-          </button>
-        </a-popover>
-        <div class="media-card-body">
-          <button type="button" class="media-card-title" :title="item.name" @click="showItemInformation(item)">
-            {{ item.name }}
-          </button>
-          <div class="media-card-meta">
-            <span v-if="item.productionYear">{{ item.productionYear }}</span>
-            <span v-if="seriesText(item)">{{ seriesText(item) }}</span>
-            <span v-if="(item.mediaSourceCount ?? 0) > 1">{{
-              t("MediaServerEntity.versions", { count: item.mediaSourceCount })
-            }}</span>
-          </div>
-          <div
-            class="media-card-technical"
-            :title="
-              [
-                item.format?.toUpperCase(),
-                videoSummary(item),
-                videoRangeBadge(item),
-                item.size ? formatSize(item.size) : undefined,
-              ]
-                .filter(Boolean)
-                .join(' · ')
-            "
-          >
-            {{
-              [
-                item.format?.toUpperCase(),
-                videoSummary(item),
-                videoRangeBadge(item),
-                item.size ? formatSize(item.size) : undefined,
-              ]
-                .filter(Boolean)
-                .join(" · ")
-            }}
-          </div>
-          <div class="media-card-footer">
-            <span
-              v-if="metadataStore.mediaServers[item.server]"
-              class="media-card-server"
-              :title="metadataStore.mediaServers[item.server].name"
-            >
-              <a-avatar :src="getMediaServerIcon(metadataStore.mediaServers[item.server].type)" :size="16" />
-              <span>{{ metadataStore.mediaServers[item.server].name }}</span>
-            </span>
-            <a-tooltip :title="t('MediaServerEntity.detail')">
-              <a-button
-                type="text"
-                :aria-label="`${t('MediaServerEntity.detail')}: ${item.name}`"
-                @click="showItemInformation(item)"
-              >
-                <template #icon><InfoCircleOutlined /></template>
-              </a-button>
-            </a-tooltip>
-            <a-tooltip :title="t('common.visit')">
-              <a-button
-                type="text"
-                :href="item.url"
-                :aria-label="`${t('common.visit')}: ${item.name}`"
-                rel="noopener noreferrer nofollow"
-                target="_blank"
-              >
-                <template #icon><ExportOutlined /></template>
-              </a-button>
-            </a-tooltip>
-          </div>
-        </div>
-      </article>
+      <MediaServerItemCard
+        v-for="item in visibleSearchResults"
+        :key="`${item.server}:${item.id ?? item.url}`"
+        v-model:preview="hoverItemUrl"
+        :dialog-open="showItemInformationDialog"
+        :item="item"
+        @detail="showItemInformation"
+      />
     </div>
     <PageSkeleton v-else-if="runtimeStore.mediaServerSearch.isSearching" :count="8" :rows="3" variant="masonry" />
     <NoDataPlaceholder
@@ -468,216 +324,15 @@ onUnmounted(() => {
   gap: 16px;
 }
 
-.media-card {
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--ptd-border);
-  border-radius: 6px;
-  background: var(--ptd-surface);
-}
-
-.media-poster-button {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  padding: 0;
-  border: 0;
-  background: var(--ptd-bg);
-  color: var(--ptd-text-secondary);
-  cursor: pointer;
-}
-
-.media-poster-button > img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.media-poster-button:focus-visible,
-.media-card-title:focus-visible {
-  outline: 2px solid var(--ptd-primary);
-  outline-offset: -2px;
-}
-
-.media-poster-fallback {
-  display: flex;
-  height: 100%;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  font-size: 12px;
-}
-
-.media-poster-fallback > .anticon {
-  font-size: 32px;
-}
-
-.media-card-user,
-.media-card-rating {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 6px;
-  border-radius: 4px;
-  /* 这两组浮标压在任意海报图片（可能是亮色）上，必须保持深底白字才保证对比度。
-     它们不跟随深色模式是有意的：浅色模式下海报也不会变亮，跟随主题反而可能白底压白图。 */
-  background: rgba(0, 0, 0, 0.76);
-  color: #fff;
-  font-size: 12px;
-}
-
-.media-card-user {
-  top: 8px;
-  right: 8px;
-}
-
-.media-card-rating {
-  bottom: 8px;
-  left: 8px;
-}
-
-.media-card-rating > .anticon {
-  /* 星星同样压在深色遮罩上：用固定金色而不是 --ptd-warning，后者在深色主题下是
-     深橙黄色，压在这块遮罩上会与白字/深底混在一起、失去辨识度。 */
-  color: #ffc53d;
-}
-
-.media-card-favorite {
-  color: var(--ptd-danger);
-}
-
 .media-library-sentinel {
   width: 100%;
   height: 1px;
-}
-
-.media-card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px;
-}
-
-.media-card-title {
-  display: -webkit-box;
-  height: 40px;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  background: transparent;
-  color: var(--ptd-text);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-  text-align: left;
-  overflow-wrap: anywhere;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  cursor: pointer;
-}
-
-.media-card-title:hover {
-  color: var(--ptd-primary);
-}
-
-.media-card-meta,
-.media-card-technical {
-  overflow: hidden;
-  color: var(--ptd-text-secondary);
-  font-size: 12px;
-  line-height: 18px;
-}
-
-.media-card-meta {
-  display: flex;
-  gap: 8px;
-  height: 18px;
-  white-space: nowrap;
-}
-
-.media-card-technical {
-  display: -webkit-box;
-  height: 36px;
-  overflow-wrap: anywhere;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.media-card-footer {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
-.media-card-server {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  color: var(--ptd-text-secondary);
-  font-size: 12px;
-}
-
-.media-card-server > span:last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.media-card-footer > .ant-btn {
-  flex: 0 0 28px;
-  width: 28px;
-  height: 28px;
-  padding: 0;
 }
 
 .media-library-pagination {
   display: flex;
   justify-content: center;
   padding: 20px 0;
-}
-
-.media-hover-preview {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: min(300px, calc(100vw - 64px));
-  overflow-wrap: anywhere;
-}
-
-.media-hover-preview > strong {
-  font-size: 14px;
-}
-
-.media-hover-summary {
-  display: -webkit-box;
-  overflow: hidden;
-  color: var(--ptd-text-secondary);
-  line-height: 1.6;
-  white-space: pre-line;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-}
-
-.media-hover-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.media-hover-links > .ant-btn {
-  max-width: 100%;
-  height: auto;
-  min-height: 24px;
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 
 @media (max-width: 640px) {

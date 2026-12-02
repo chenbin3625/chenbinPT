@@ -3,6 +3,7 @@ import { QuestionCircleOutlined } from "@ant-design/icons-vue";
 import { isEmpty } from "es-toolkit/compat";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { supportSocialSite } from "@ptd/social/types.ts";
 
 import { resolveColor } from "@/shared/colors.ts";
 import { supportTheme } from "@/shared/types.ts";
@@ -22,6 +23,9 @@ const infoIconColor = resolveColor("info");
 const langOptions = computed(() => definedLangMetaData.map((item) => ({ label: item.title, value: item.value })));
 const themeOptions = computed(() =>
   supportTheme.map((item) => ({ label: t(`SetBase.ui.displayMode.${item}`), value: item })),
+);
+const socialSiteOptions = computed(() =>
+  supportSocialSite.map((site) => ({ label: t(`SetBase.ui.socialSiteName.${site}`), value: site })),
 );
 const socialSiteSearchOptions = computed(() =>
   (["id", "title", "imdb", "chosen"] as const).map((item) => ({
@@ -171,6 +175,18 @@ defineExpose({
           <div class="ptd-settings-row">
             <a-typography-text>{{ t("SetBase.ui.enableOnSocialSite") }}</a-typography-text>
             <a-switch v-model:checked="config.contentScript.enabledAtSocialSite" />
+          </div>
+
+          <div v-if="config.contentScript.enabledAtSocialSite" class="ptd-settings-row">
+            <a-typography-text>{{ t("SetBase.ui.disabledSocialSites") }}</a-typography-text>
+            <a-select
+              v-model:value="config.contentScript.disabledSocialSites"
+              :aria-label="t('SetBase.ui.disabledSocialSites')"
+              :options="socialSiteOptions"
+              allow-clear
+              mode="multiple"
+              style="width: min(100%, 320px)"
+            />
           </div>
         </div>
 

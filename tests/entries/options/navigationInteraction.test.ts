@@ -11,7 +11,7 @@ vi.mock("@/options/stores/config.ts", async () => {
 });
 vi.mock("@/options/composables/useDisplay.ts", async () => {
   const { ref } = await import("vue");
-  state.display = { smAndUp: ref(false), mdAndUp: ref(false), smAndDown: ref(true) };
+  state.display = { smAndDown: ref(true), lgAndUp: ref(false) };
   return { useDisplay: () => state.display };
 });
 vi.mock("@/options/plugins/router", () => ({
@@ -46,8 +46,8 @@ async function mountNavigation() {
 beforeEach(() => {
   state.config.isNavBarOpen = true;
   state.config.$save.mockClear();
-  state.display.smAndUp.value = false;
-  state.display.mdAndUp.value = false;
+  state.display.smAndDown.value = true;
+  state.display.lgAndUp.value = false;
 });
 afterEach(() => view?.unmount());
 
@@ -61,6 +61,7 @@ describe("窄屏导航", () => {
   });
 
   it("首次打开时收起侧栏，保留桌面端的展开偏好", async () => {
+    state.display.smAndDown.value = false;
     await mountNavigation();
     expect(view.$("#ptd-navigation")?.classList.contains("ant-layout-sider-collapsed")).toBe(true);
     expect(state.config.isNavBarOpen).toBe(true);
@@ -108,8 +109,7 @@ describe("窄屏导航", () => {
   });
 
   it("桌面端仍恢复并保存原有折叠偏好", async () => {
-    state.display.smAndUp.value = true;
-    state.display.mdAndUp.value = true;
+    state.display.lgAndUp.value = true;
     state.config.isNavBarOpen = false;
     await mountNavigation();
     expect(view.$("#ptd-navigation")?.classList.contains("ant-layout-sider-collapsed")).toBe(true);

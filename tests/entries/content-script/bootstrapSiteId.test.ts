@@ -97,6 +97,25 @@ describe("S-2 · 引导入口不会从原型链上取 siteId", () => {
     }
   });
 
+  it.each([
+    [undefined, true],
+    [["imdb"], true],
+    [["douban"], false],
+  ])("根据关闭列表 %j 决定是否在豆瓣挂载", async (disabledSocialSites, shouldInject) => {
+    (window as any).happyDOM.setURL("https://movie.douban.com/subject/1292052/");
+    mocks.sendMessage.mockImplementation(async (type: string) => {
+      if (type === "getExtStoragePath") return { enabled: true, disabledSocialSites };
+      if (type === "matchSocialPage") return "douban";
+      return undefined;
+    });
+
+    await import("@/content-script/index.ts");
+    await flushAsync();
+
+    expect(injectRequests()).toHaveLength(shouldInject ? 1 : 0);
+    expect(bootstrapReadPaths()).toEqual(["config:contentScript"]);
+  });
+
   it("注入失败时重试一次，仍失败则由引导链兜底 catch 记录", async () => {
     vi.useFakeTimers();
     const consoleSpies = [

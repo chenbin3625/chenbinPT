@@ -10,6 +10,7 @@ import {
   DeleteOutlined,
   DesktopOutlined,
   DownOutlined,
+  FilterOutlined,
   HistoryOutlined,
   PushpinFilled,
   PushpinOutlined,
@@ -360,9 +361,17 @@ function selectSearchPlan({ key }: { key: string | number }) {
     <a-space-compact class="ptd-search-input">
       <!-- 搜索方案选择框 -->
       <a-dropdown :trigger="['click']">
-        <a-button aria-haspopup="menu" class="ptd-search-plan-btn" :title="searchPlanLabel">
-          <span class="ptd-search-plan-label">{{ searchPlanLabel }}</span>
-          <DownOutlined />
+        <a-button
+          aria-haspopup="menu"
+          class="ptd-search-plan-btn"
+          :aria-label="searchPlanLabel"
+          :title="searchPlanLabel"
+        >
+          <template v-if="display.smAndUp.value">
+            <span class="ptd-search-plan-label">{{ searchPlanLabel }}</span>
+            <DownOutlined />
+          </template>
+          <FilterOutlined v-else />
         </a-button>
         <template #overlay>
           <a-menu :selected-keys="[searchPlanKey]" @click="selectSearchPlan">
@@ -492,7 +501,7 @@ function selectSearchPlan({ key }: { key: string | number }) {
             </template>
           </a-popover>
           <RecommendationMenu
-            v-if="configStore.searchEntity.showHotRecommendations"
+            v-if="configStore.searchEntity.showHotRecommendations && display.smAndUp.value"
             :disabled="isSubmittingSearch"
             @search="searchRecommendation"
           />

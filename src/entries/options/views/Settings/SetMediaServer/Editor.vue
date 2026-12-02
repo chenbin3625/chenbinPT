@@ -223,8 +223,8 @@ async function checkConnect() {
           </a-col>
         </a-row>
 
-        <a-row>
-          <a-col :span="24">
+        <a-row :gutter="16">
+          <a-col :md="16" :xs="24">
             <a-form-item :label="t('SetDownloader.editor.timeout')" class="ptd-editor-form-item--tight">
               <a-flex align="center" :gap="8">
                 <a-slider
@@ -238,6 +238,16 @@ async function checkConnect() {
                   {{ formatDurationMmSs(clientConfig.timeout) }}
                 </a-button>
               </a-flex>
+            </a-form-item>
+          </a-col>
+          <a-col :md="8" :xs="24">
+            <a-form-item :label="t('common.sortIndex')" :extra="t('SetMediaServer.Editor.sortIndexHint')">
+              <a-input-number
+                :value="clientConfig.sortIndex ?? 100"
+                :min="0"
+                :precision="0"
+                @update:value="(value: number | string | null) => (clientConfig!.sortIndex = Number(value ?? 100))"
+              />
             </a-form-item>
           </a-col>
         </a-row>

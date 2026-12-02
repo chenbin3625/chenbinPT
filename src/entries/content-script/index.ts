@@ -81,6 +81,12 @@ sendMessage("getExtStoragePath", {
         // 的轻量入口（console 基线由 eslint-suppressions 固定），且该失败不影响用户功能。
         const socialSite = await sendMessage("matchSocialPage", getSocialMatchUrl()).catch(() => null);
         if (socialSite) {
+          if (
+            Array.isArray(contentScript.disabledSocialSites) &&
+            contentScript.disabledSocialSites.includes(socialSite)
+          ) {
+            return;
+          }
           console.debug(`[PTD] Social site detected: ${socialSite}, loading app...`);
           await loadApp({ socialSite, ...(await getContentScriptBootstrapData()) });
           return; // 找到匹配的 social site 后，直接加载应用并退出

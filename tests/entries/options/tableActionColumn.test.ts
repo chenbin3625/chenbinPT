@@ -236,13 +236,23 @@ describe("列表页接线：SetBackup/HistoryDialog（静态数组改 computed +
     return { view, configStore };
   }
 
-  it("默认：操作列在行尾；没有 scroll 时不出现横向滚动容器", async () => {
+  it.each([
+    [1144, true],
+    [1145, false],
+  ])("宽度 %d：默认操作列在行尾，横向滚动为 %s", async (viewportWidth, scrolls) => {
+    const { useDisplay } = await import("@/options/composables/useDisplay.ts");
+    const { width } = useDisplay();
+    const previousWidth = width.value;
+    width.value = viewportWidth;
     const { view } = await mountHistoryDialog();
-    // a-modal 会 teleport 到 body，表头在 document 里
-    const headers = headerTexts(document);
-    expect(headers[headers.length - 1]).toBe(t("common.action"));
-    expect(document.querySelector(".ant-table-scroll-horizontal"), "默认态不应切到横向滚动布局").toBeNull();
-    view.unmount();
+    try {
+      // a-modal 会 teleport 到 body，表头在 document 里。
+      expect(headerTexts(document).at(-1)).toBe(t("common.action"));
+      expect(Boolean(document.querySelector(".ant-table-scroll-horizontal"))).toBe(scrolls);
+    } finally {
+      view.unmount();
+      width.value = previousWidth;
+    }
   });
 
   it("开启固定后：动态补 scroll.x、操作列固定到右侧；配置变化驱动列重排（computed 生效）", async () => {

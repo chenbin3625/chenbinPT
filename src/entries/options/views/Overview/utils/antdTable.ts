@@ -221,7 +221,7 @@ export function applyTableActionColumn<T extends AnyRecord>(columns: T[]): T[] {
  * 操作列位置 / 固定对 antd 表格的**布局**要求（与 {@link applyTableActionColumn} 配套使用）。
  *
  * 同样是响应式 helper，在 setup / computed 中调用即可：
- * - `scroll`：给**没有** `:scroll` 的表格用。只在 fixed 打开时返回 `{ x: "max-content" }`，
+ * - `scroll`：给**没有** `:scroll` 的表格用。在窄屏布局或 fixed 打开时返回 `{ x: "max-content" }`，
  *   避免默认态把表格切成 `table-layout: auto` + 横向滚动容器（7 张设置表的列宽是按无滚动调过的）；
  * - `rowSelectionFixed`：`fixed` + 行首时给 `row-selection` 传 `fixed: "left"`。antd 其实会自动
  *   从相邻列继承 `fixed`，这里显式传是为了不依赖内部实现（选择列必须与操作列一起固定才连续）；
@@ -230,14 +230,14 @@ export function applyTableActionColumn<T extends AnyRecord>(columns: T[]): T[] {
  */
 export function useTableActionColumnLayout() {
   const configStore = useConfigStore();
+  const display = useDisplay();
   const fixed = computed(() => configStore.tableActionColumnFixed);
   const atStart = computed(() => configStore.tableActionColumnPosition === "start");
   /** 操作列固定在行首：此时行首的展开列 / 选择列必须一起固定在左侧 */
   const leadingFixed = computed(() => fixed.value && atStart.value);
 
   return {
-    /** 给无 `:scroll` 的表格用：只在 fixed 打开时补 `scroll.x` */
-    scroll: computed(() => (fixed.value ? { x: "max-content" as const } : undefined)),
+    scroll: computed(() => (fixed.value || display.mobile.value ? { x: "max-content" as const } : undefined)),
     /** 给 `row-selection` 用：`position === "start" && fixed` 时选择列固定到左侧 */
     rowSelectionFixed: computed(() => (leadingFixed.value ? ("left" as const) : undefined)),
     /** 给 `a-table` 用：`position === "start" && fixed` 且有展开行时展开列固定到左侧 */

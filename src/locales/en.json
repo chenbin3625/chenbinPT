@@ -88,6 +88,20 @@
     }
   },
   "MediaServerEntity": {
+    "tabs": {
+      "search": "Search",
+      "resume": "Continue Watching",
+      "favorite": "Favorites",
+      "library": "Libraries"
+    },
+    "favoriteMovies": "Favorite Movies",
+    "favoriteSeries": "Favorite Series",
+    "noResumeItems": "Nothing to continue watching",
+    "noFavoriteItems": "No favorites yet",
+    "noLibraries": "No libraries found",
+    "viewUnsupported": "This media server does not support this view",
+    "viewRequiresUserId": "Enter your user ID in media server settings",
+    "refreshServer": "Refresh {name}",
     "ItemInformationDialog": {
       "duration": "Duration: ",
       "mediaInfo": "Media Info: ",
@@ -1097,6 +1111,15 @@
       "dragNote": "Dragged download links may not always be correctly recognized!",
       "enableFadeEffect": "Enable fade-in effect (semi-transparent by default, shows on hover)",
       "enableOnSocialSite": "Enable sidebar on social sites (e.g. Douban, IMDb)",
+      "disabledSocialSites": "Social sites without the sidebar",
+      "socialSiteName": {
+        "anidb": "AniDB",
+        "bangumi": "Bangumi",
+        "douban": "Douban",
+        "imdb": "IMDb",
+        "tmdb": "TMDB",
+        "tvmaze": "TVmaze"
+      },
       "enableTableMultiSort": "Enable multi-column sorting for some tables",
       "expandByDefault": "Expand sidebar button by default",
       "respondDisplayMode": "Respond to plugin setting ",
@@ -1313,6 +1336,7 @@
   },
   "SetMediaServer": {
     "Editor": {
+      "sortIndexHint": "Higher values appear first in Media Center",
       "authInfo": "Authentication Info",
       "addressTip": "Full Media Server Address (may include port or path), Like: http://192.168.1.1:8096/",
       "nameTip": "Pick a nice and recognizable name for this Media Server"
@@ -1967,7 +1991,7 @@
     "Overview": {
       "DownloadHistory": "History",
       "KeepUploadTask": "Reseed",
-      "MediaServerEntity": "Library",
+      "MediaServer": "Media Center",
       "MyClient": "Clients",
       "MyCollection": "Collection",
       "MyData": "My Data",

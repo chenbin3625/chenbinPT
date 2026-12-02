@@ -2,6 +2,7 @@ import {
   AbstractMediaServer,
   IMediaServerBaseConfig,
   IMediaServerItem,
+  IMediaServerLibrary,
   IMediaServerMetadata,
   IMediaServerOverview,
   IMediaServerOverviewOptions,
@@ -116,7 +117,8 @@ export interface IEmbyQueryItem {
     Name: string;
     Id: number;
   }>;
-  MediaType: string;
+  Type?: string;
+  MediaType?: string;
   /** 入库时间 */
   DateCreated?: string;
   /** 外部链接（IMDb / TMDb …） */
@@ -163,6 +165,14 @@ export interface IEmbyQueryItem {
 export interface IEmbyQueryResult<T extends any> {
   Items: T[];
   TotalRecordCount: number;
+}
+
+export interface IEmbyViewItem {
+  Id: string;
+  Name: string;
+  ServerId?: string;
+  CollectionType?: string;
+  ImageTags?: { Primary?: string };
 }
 
 /** MediaBrowser 家族的配置形状：apikey 必填，userId 可选（有的话能拿到「喜欢 / 已看」状态） */
@@ -227,6 +237,14 @@ export abstract class MediaBrowser<
 
   /** 条目在各自 Web UI 里的详情页地址 */
   protected abstract getItemWebUrl(item: TQueryItem): string;
+
+  protected abstract buildUserListRequest(
+    kind: "resume" | "favorite" | "views",
+    userId: string,
+    limit?: number,
+  ): { url: string; requestConfig: AxiosRequestConfig };
+
+  protected abstract getLibraryWebUrl(view: IEmbyViewItem): string;
 
   /** 演职人员在各自 Web UI 里的页面地址（Emby 与 Jellyfin 路径不同） */
   protected abstract getPersonWebUrl(personId: string, serverId?: string): string;
@@ -312,6 +330,42 @@ export abstract class MediaBrowser<
     if (!item?.Id) return undefined;
 
     return await this.resolvePeopleImages(this.mapQueryItem(item));
+  }
+
+  public override async getResumeItems(limit = 24): Promise<IMediaServerItem[] | undefined> {
+    return await this.getUserItems("resume", limit);
+  }
+
+  public override async getFavoriteItems(limit = 48): Promise<IMediaServerItem[] | undefined> {
+    return await this.getUserItems("favorite", limit);
+  }
+
+  private async getUserItems(kind: "resume" | "favorite", limit: number): Promise<IMediaServerItem[] | undefined> {
+    const userId = this.config.auth.userId?.trim();
+    if (!userId) return undefined;
+
+    const { url, requestConfig } = this.buildUserListRequest(kind, userId, limit);
+    const { data } = await this.request<IEmbyQueryResult<TQueryItem>>(url, requestConfig);
+    return await mapWithConcurrency((data?.Items ?? []).slice(0, limit), 4, async (item) => {
+      const mapped = this.mapQueryItem(item);
+      mapped.poster = await this.getPoster(item.Id, { maxHeight: 400 });
+      return mapped;
+    });
+  }
+
+  public override async getLibraries(): Promise<IMediaServerLibrary[] | undefined> {
+    const userId = this.config.auth.userId?.trim();
+    if (!userId) return undefined;
+
+    const { url, requestConfig } = this.buildUserListRequest("views", userId);
+    const { data } = await this.request<IEmbyQueryResult<IEmbyViewItem>>(url, requestConfig);
+    return await mapWithConcurrency(data?.Items ?? [], 4, async (view) => ({
+      id: view.Id,
+      name: view.Name,
+      url: this.getLibraryWebUrl(view),
+      collectionType: view.CollectionType,
+      poster: view.ImageTags?.Primary ? await this.getPoster(view.Id, { maxHeight: 320 }) : undefined,
+    }));
   }
 
   /**
@@ -504,7 +558,7 @@ export abstract class MediaBrowser<
       id: item.Id,
       name: item.Name,
       url: this.getItemWebUrl(item),
-      type: item.MediaType,
+      type: item.Type ?? item.MediaType ?? "Video",
       description: item.Overview ?? "",
       format: item.Container,
       size: this.getItemSize(item),
@@ -727,6 +781,30 @@ export default class Emby extends MediaBrowser<IEmbyConfig, IEmbyQueryItem> {
 
   protected override getPersonWebUrl(personId: string, serverId?: string): string {
     return this.webBaseUrl + `#!/item?id=${personId}` + (serverId ? `&serverId=${serverId}` : "");
+  }
+
+  protected override buildUserListRequest(kind: "resume" | "favorite" | "views", userId: string, limit?: number) {
+    const root = `/Users/${encodeURIComponent(userId)}`;
+    if (kind === "views") return { url: `${root}/Views`, requestConfig: {} };
+
+    return {
+      url: kind === "resume" ? `${root}/Items/Resume` : `${root}/Items`,
+      requestConfig: {
+        params: {
+          Fields: "Overview,ProviderIds,Genres,MediaSources",
+          Limit: limit,
+          EnableTotalRecordCount: false,
+          ...(kind === "resume"
+            ? { MediaTypes: "Video" }
+            : { Filters: "IsFavorite", IncludeItemTypes: "Movie,Series", Recursive: true }),
+        },
+      },
+    };
+  }
+
+  protected override getLibraryWebUrl(view: IEmbyViewItem): string {
+    const params = new URLSearchParams({ serverId: view.ServerId ?? "", parentId: view.Id });
+    return `${this.webBaseUrl}#!/list/list.html?${params}`;
   }
 
   protected override getItemWebUrl(item: IEmbyQueryItem): string {

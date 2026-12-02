@@ -92,7 +92,7 @@ describe("左侧导航", () => {
 
     expect(navigation).toMatch(/<a-layout-sider[\s\S]*?collapsible[\s\S]*?@update:collapsed="onNavBarCollapsed"/);
     expect(navigation, "原生 sider 触发器的 trigger 不能被禁用").not.toContain(':trigger="null"');
-    expect(navigation).toContain(':collapsed-width="display.smAndUp.value ? 64 : 0"');
+    expect(navigation).toContain(':collapsed-width="isDesktop ? 64 : 0"');
     // 顶栏不再自绘折叠按钮
     expect(topbar).not.toContain("updateNavBarOpenStatus");
     expect(topbar).not.toContain("navBarTip");

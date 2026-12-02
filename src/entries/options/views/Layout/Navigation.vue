@@ -18,27 +18,22 @@ const configStore = useConfigStore();
 
 // 当页面窗口大小发生变化时，调整 Navigation 的显示
 const display = useDisplay();
+const isDesktop = display.lgAndUp;
 const narrowNavOpen = ref(false);
-const navCollapsed = computed(() => !(display.smAndUp.value ? configStore.isNavBarOpen : narrowNavOpen.value));
+const navCollapsed = computed(() => !(isDesktop.value ? configStore.isNavBarOpen : narrowNavOpen.value));
 
-watch(display.smAndUp, () => {
+watch(isDesktop, (desktop) => {
   narrowNavOpen.value = false;
-});
-// 注意：这里刻意**不加** `{ immediate: true }`。
-// `isNavBarOpen` 是持久化字段（stores/config.ts 的 persistWebExt，用户点击侧栏原生折叠按钮后会 $save），
-// 若在加载时用当前断点值无条件覆盖，用户手动折叠/展开的选择会在刷新后丢失（functional-audit SH-07）。
-// 因此只在断点真正发生变化（非首次同步）时，才按配置自动折叠/展开。
-watch(display.mdAndUp, (isMdAndUp, previousIsMdAndUp) => {
-  if (previousIsMdAndUp === undefined) return; // 首次同步：保留已持久化的用户选择
-  if (configStore.autoToggleNavBarOnDisplayChange) {
-    configStore.isNavBarOpen = isMdAndUp;
+  // 首次渲染沿用桌面偏好，窄屏抽屉使用独立状态。
+  if (desktop && configStore.autoToggleNavBarOnDisplayChange) {
+    configStore.isNavBarOpen = true;
   }
 });
 
 // 使用 antd 原生的折叠触发器（底部折叠条；窄屏 collapsed-width=0 时为侧栏右侧的零宽悬浮按钮）
 // 来切换侧栏，并持久化用户的选择（替代原顶栏自绘的折叠按钮）。
 function onNavBarCollapsed(collapsed: boolean) {
-  if (!display.smAndUp.value) {
+  if (!isDesktop.value) {
     narrowNavOpen.value = !collapsed;
     return;
   }
@@ -52,7 +47,7 @@ function onNavBarCollapsed(collapsed: boolean) {
  * 「点遮罩关闭」的行为不一致。抽屉打开期间在 window 上监听并复用同一个关闭动作。
  */
 function onGlobalKeydown(event: KeyboardEvent) {
-  if (event.key === "Escape" && !display.smAndUp.value && narrowNavOpen.value) {
+  if (event.key === "Escape" && !isDesktop.value && narrowNavOpen.value) {
     narrowNavOpen.value = false;
   }
 }
@@ -90,7 +85,7 @@ async function onMenuClick({ key }: { key: string | number }) {
 
 <template>
   <button
-    v-if="!display.smAndUp.value && narrowNavOpen"
+    v-if="!isDesktop && narrowNavOpen"
     class="ptd-navigation-backdrop"
     type="button"
     :aria-label="t('common.dialog.close')"
@@ -98,9 +93,9 @@ async function onMenuClick({ key }: { key: string | number }) {
   />
   <a-layout-sider
     id="ptd-navigation"
-    :class="{ 'ptd-navigation--overlay': !display.smAndUp.value }"
+    :class="{ 'ptd-navigation--overlay': !isDesktop }"
     :collapsed="navCollapsed"
-    :collapsed-width="display.smAndUp.value ? 64 : 0"
+    :collapsed-width="isDesktop ? 64 : 0"
     :width="168"
     theme="light"
     collapsible
@@ -117,7 +112,7 @@ async function onMenuClick({ key }: { key: string | number }) {
         aria-controls="ptd-navigation-menu"
       >
         <template #icon>
-          <MenuOutlined v-if="!display.smAndUp.value" />
+          <MenuOutlined v-if="!isDesktop" />
           <RightOutlined v-else-if="navCollapsed" />
           <LeftOutlined v-else />
         </template>

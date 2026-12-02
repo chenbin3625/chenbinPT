@@ -267,6 +267,7 @@ describe("HDChina 搜索结果时间：两种「时间显示类型」都取到�
       `<td class="t_time"><span title="2026-11-07 22:54:11">21时18分</span></td>`,
     ],
     ["发生时间（单元格文本就是绝对时间）", `<td class="t_time">2026-11-07 22:54:11</td>`],
+    ["空 title 回退到单元格文本", `<td class="t_time"><span title="">2026-11-07 22:54:11</span></td>`],
   ])("%s", async (_mode, timeCell) => {
     const { default: HDChina, siteMetadata } = await import("@ptd/site/definitions/hdchina.ts");
     const site: any = new HDChina(siteMetadata as any);
@@ -277,6 +278,31 @@ describe("HDChina 搜索结果时间：两种「时间显示类型」都取到�
 
     expect(torrents).toHaveLength(1);
     expect(torrents[0].time).toBe(Date.parse("2026-11-07T22:54:11+08:00"));
+  });
+});
+
+describe("GTRU 用户信息解析", () => {
+  it("识别中文统计字段和权限文本中的总发布数", async () => {
+    const { default: Gtru, siteMetadata } = await import("@ptd/site/definitions/gtru.ts");
+    const site = new Gtru(siteMetadata as any);
+    const row = (label: string, value: string) =>
+      `<div class="ud-stat-row"><span class="ud-stat-label">${label}</span><span class="ud-stat-value">${value}</span></div>`;
+    const doc = makeHtmlDocument(
+      row("已上传", "2 GiB [100%]") +
+        row("已下载", "1 GiB") +
+        row("份额Ratio", "2.0") +
+        row("总种子奖励", "34") +
+        row("权限", "您上传的 1,234 个 Torrent"),
+    );
+    const selectors = siteMetadata.userInfo!.process![0].selectors!;
+
+    expect((site as any).getFieldsData(doc, selectors)).toMatchObject({
+      uploaded: 2 * 1024 ** 3,
+      downloaded: 1024 ** 3,
+      ratio: 2,
+      bonus: 34,
+      uploads: 1234,
+    });
   });
 });
 

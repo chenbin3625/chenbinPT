@@ -1,6 +1,6 @@
 import { IMediaServerMetadata, IMediaServerSearchOptions } from "../types";
 import { AxiosRequestConfig } from "axios";
-import { IEmbyQueryItem, IMediaBrowserConfig, MediaBrowser } from "./emby.ts";
+import { IEmbyQueryItem, IEmbyViewItem, IMediaBrowserConfig, MediaBrowser } from "./emby.ts";
 import { toMerged } from "es-toolkit";
 import urlJoin from "url-join";
 
@@ -150,6 +150,32 @@ export default class Jellyfin extends MediaBrowser<IJellyfinConfig, IJellyfinQue
 
   protected override getPersonWebUrl(personId: string, serverId?: string): string {
     return urlJoin(this.baseUrl, `/web/#/details?id=${personId}` + (serverId ? `&serverId=${serverId}` : ""));
+  }
+
+  protected override buildUserListRequest(kind: "resume" | "favorite" | "views", userId: string, limit?: number) {
+    if (kind === "views") {
+      return { url: "/UserViews", requestConfig: { params: { userId, includeExternalContent: false } } };
+    }
+
+    return {
+      url: kind === "resume" ? "/UserItems/Resume" : "/Items",
+      requestConfig: {
+        params: {
+          userId,
+          fields: "Overview,ProviderIds,Genres,MediaSources",
+          limit,
+          enableTotalRecordCount: false,
+          ...(kind === "resume"
+            ? { mediaTypes: "Video" }
+            : { filters: "IsFavorite", includeItemTypes: "Movie,Series", recursive: true }),
+        },
+      },
+    };
+  }
+
+  protected override getLibraryWebUrl(view: IEmbyViewItem): string {
+    const params = new URLSearchParams({ serverId: view.ServerId ?? "", parentId: view.Id });
+    return urlJoin(this.baseUrl, `/web/#/list?${params}`);
   }
 
   protected override getItemWebUrl(item: IJellyfinQueryItem): string {

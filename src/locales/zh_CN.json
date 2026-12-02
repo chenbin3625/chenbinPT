@@ -88,6 +88,20 @@
     }
   },
   "MediaServerEntity": {
+    "tabs": {
+      "search": "搜索",
+      "resume": "继续播放",
+      "favorite": "收藏",
+      "library": "媒体库"
+    },
+    "favoriteMovies": "收藏的电影",
+    "favoriteSeries": "收藏的剧集",
+    "noResumeItems": "暂无继续播放的内容",
+    "noFavoriteItems": "暂无收藏",
+    "noLibraries": "暂无媒体库",
+    "viewUnsupported": "当前媒体服务器不支持此视图",
+    "viewRequiresUserId": "请在媒体服务设置中填写用户 ID",
+    "refreshServer": "刷新 {name}",
     "ItemInformationDialog": {
       "duration": "时长：",
       "mediaInfo": "媒体信息：",
@@ -1097,6 +1111,15 @@
       "dragNote": "拖拽时的下载链接不一定能被正确识别！",
       "enableFadeEffect": "启用淡入效果（即默认半透明，当鼠标移入时显示）",
       "enableOnSocialSite": "在社交站点（如豆瓣、IMDb）启用侧边栏",
+      "disabledSocialSites": "不显示侧边栏的社交站点",
+      "socialSiteName": {
+        "anidb": "AniDB",
+        "bangumi": "Bangumi",
+        "douban": "豆瓣",
+        "imdb": "IMDb",
+        "tmdb": "TMDB",
+        "tvmaze": "TVmaze"
+      },
       "enableTableMultiSort": "启用部分表格的多列排序功能",
       "expandByDefault": "默认展开侧边栏按钮",
       "respondDisplayMode": "响应插件设置中的 ",
@@ -1315,6 +1338,7 @@
     "Editor": {
       "authInfo": "认证信息",
       "addressTip": "媒体服务器完整地址（可含端口或路径），例如：http://192.168.1.1:8096/",
+      "sortIndexHint": "数值越大，在媒体中心里越靠前",
       "nameTip": "为这个媒体服务器取一个便于识别的好名字"
     },
     "add": {
@@ -1964,7 +1988,7 @@
     "Overview": {
       "DownloadHistory": "下载历史",
       "KeepUploadTask": "辅种任务",
-      "MediaServerEntity": "媒体库",
+      "MediaServer": "媒体中心",
       "MyClient": "下载器",
       "MyCollection": "收藏列表",
       "MyData": "我的数据",

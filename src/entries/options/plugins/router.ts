@@ -120,10 +120,38 @@ export const routes: RouteRecordRaw[] = [
         component: () => import("../views/Overview/MyCollection/Index.vue"),
       },
       {
-        path: "/media-server-entity",
-        name: "MediaServerEntity",
+        path: "/media-server",
+        alias: "/media-server-entity",
+        name: "MediaServer",
+        redirect: { name: "MediaServerEntity" },
         meta: { icon: PlayCircleOutlined },
-        component: () => import("../views/Overview/MediaServerEntity/Index.vue"),
+        component: () => import("../views/Overview/MediaServerEntity/Tabs.vue"),
+        children: [
+          {
+            path: "",
+            alias: "search-entity",
+            name: "MediaServerEntity",
+            component: () => import("../views/Overview/MediaServerEntity/Index.vue"),
+          },
+          {
+            path: "continue-watching",
+            name: "MediaServerContinueWatching",
+            component: () => import("../views/Overview/MediaServerEntity/MediaServerLists.vue"),
+            props: { section: "resume" },
+          },
+          {
+            path: "favorite",
+            name: "MediaServerFavorite",
+            component: () => import("../views/Overview/MediaServerEntity/MediaServerLists.vue"),
+            props: { section: "favorite" },
+          },
+          {
+            path: "library",
+            name: "MediaServerLibrary",
+            component: () => import("../views/Overview/MediaServerEntity/MediaServerLists.vue"),
+            props: { section: "library" },
+          },
+        ],
       },
       {
         path: "/my-client",

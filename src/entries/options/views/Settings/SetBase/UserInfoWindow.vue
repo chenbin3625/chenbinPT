@@ -123,7 +123,7 @@ onMounted(async () => {
         <a-switch v-model:checked="config.userInfo.autoReflush.enabled" />
       </div>
       <div v-if="config.userInfo.autoReflush.enabled" class="ptd-setting-note">
-        <a-flex align="center" :gap="8" style="white-space: nowrap; margin-bottom: 8px">
+        <a-flex align="center" :gap="8" wrap="wrap" style="margin-bottom: 8px">
           <span>• {{ t("SetBase.userInfo.afterTime") }}</span>
           <a-time-picker v-model:value="afterTimeValue" format="HH:mm" />
           <!-- OPTIONSSETTINGS-7：原先这里硬编码中文「后，」，英文界面会渲染成中英混排；
@@ -138,7 +138,7 @@ onMounted(async () => {
           <strong>{{ t("userInfo.autoRefresh.unrefreshedSite") }}</strong>
           <span>{{ t("userInfo.autoRefresh.ofSites") }}</span>
         </a-flex>
-        <a-flex align="center" :gap="8" style="white-space: nowrap">
+        <a-flex align="center" :gap="8" wrap="wrap">
           <span>• {{ t("userInfo.autoRefresh.retryOnFail") }}</span>
           <a-select
             v-model:value="config.userInfo.autoReflush.retry.max"
@@ -179,7 +179,7 @@ onMounted(async () => {
         <a-switch v-model:checked="config.autoExtendCookies.enabled" />
       </div>
       <div v-if="config.autoExtendCookies.enabled" class="ptd-setting-note">
-        <a-flex align="center" :gap="8" style="white-space: nowrap">
+        <a-flex align="center" :gap="8" wrap="wrap">
           <span>{{ t("userInfo.autoExtendCookies.triggerThreshold") }}:</span>
           <a-select
             v-model:value="config.autoExtendCookies.triggerThreshold"

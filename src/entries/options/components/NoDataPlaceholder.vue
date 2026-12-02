@@ -23,6 +23,7 @@ const { compact = false, description } = defineProps<{
 
 <template>
   <a-empty
+    class="ptd-empty-placeholder"
     :image="EMPTY_PLACEHOLDER_IMAGE"
     :description="description ?? t('common.noData')"
     :style="compact ? { padding: '8px 0' } : { padding: '32px 0' }"

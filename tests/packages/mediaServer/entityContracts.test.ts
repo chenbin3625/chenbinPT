@@ -15,6 +15,7 @@ vi.mock("@ptd/site/utils/adapter.ts", () => ({ logMessage: vi.fn() }));
 import Plex from "@ptd/mediaServer/entity/plex.ts";
 import FnOS from "@ptd/mediaServer/entity/fnos.ts";
 import { EResultParseStatus } from "@ptd/site";
+import { getMediaServer } from "@ptd/mediaServer";
 
 const PlexCtor = Plex as unknown as new (config: any) => Plex;
 const FnOSCtor = FnOS as unknown as new (config: any) => FnOS;
@@ -117,6 +118,95 @@ describe("C2-M-3：fnOS 影片链接主键", () => {
     expect((client as any).getItemWebUrl({ guid: "ep-guid", type: "Episode", title: "e1" })).toContain(
       "/v/tv/episode/ep-guid",
     );
+  });
+});
+
+describe("媒体中心的用户列表和媒体库", () => {
+  it.each([
+    ["emby", "/Users/user-1/Items/Resume", "/Users/user-1/Items", "/Users/user-1/Views", "Filters"],
+    ["jellyfin", "/UserItems/Resume", "/Items", "/UserViews", "filters"],
+  ])("%s 使用对应的继续播放、收藏和媒体库接口", async (type, resume, favorite, views, filterKey) => {
+    const client = await getMediaServer({
+      id: "server-1",
+      type,
+      name: type,
+      address: "https://media.example",
+      auth: { apikey: "key", userId: "user-1" },
+    });
+    const mock = vi.spyOn(axios, "request").mockImplementation(async ({ url, responseType }: any) => {
+      if (responseType === "blob") return { data: new Blob(["poster"], { type: "image/png" }) } as any;
+      if (url === views) return { data: { Items: [{ Id: "lib", Name: "我的库", CollectionType: "movies" }] } } as any;
+      return { data: { Items: [{ Id: "movie", Name: "影片", Type: "Movie", MediaType: "Video" }] } } as any;
+    });
+
+    await expect(client.getResumeItems()).resolves.toMatchObject([{ id: "movie", type: "Movie" }]);
+    await expect(client.getFavoriteItems()).resolves.toMatchObject([{ id: "movie", type: "Movie" }]);
+    await expect(client.getLibraries()).resolves.toMatchObject([
+      { id: "lib", name: "我的库", url: expect.stringContaining("parentId=lib") },
+    ]);
+    expect(mock).toHaveBeenCalledWith(expect.objectContaining({ url: resume }));
+    expect(mock).toHaveBeenCalledWith(
+      expect.objectContaining({ url: favorite, params: expect.objectContaining({ [filterKey]: "IsFavorite" }) }),
+    );
+    expect(mock).toHaveBeenCalledWith(expect.objectContaining({ url: views }));
+    client.config.auth.userId = "";
+    await expect(client.getResumeItems()).resolves.toBeUndefined();
+  });
+
+  it("Plex 的观看列表来自账号服务，详情不按 PMS 本地 ID 查询", async () => {
+    const client = new PlexCtor(plexConfig());
+    const mock = vi.spyOn(axios, "request").mockResolvedValue({
+      data: {
+        MediaContainer: {
+          Metadata: [
+            {
+              ratingKey: "1",
+              type: "show",
+              title: "Plex series",
+              publicPagesURL: "https://watch.plex.tv/show/series",
+              duration: 90_000,
+            },
+          ],
+        },
+      },
+    } as any);
+
+    const [item] = await client.getFavoriteItems();
+    expect(item).toMatchObject({
+      name: "Plex series",
+      type: "Series",
+      url: "https://watch.plex.tv/show/series",
+      duration: 90,
+      user: { IsFavorite: true },
+    });
+    expect(item.id).toBeUndefined();
+    expect(mock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        baseURL: "https://discover.provider.plex.tv",
+        url: "/library/sections/watchlist/all",
+        headers: expect.objectContaining({ "X-Plex-Token": "token" }),
+      }),
+    );
+  });
+
+  it("fnOS 的继续播放只显示进度，媒体库打开原生页面", async () => {
+    const client = new FnOSCtor(fnosConfig());
+    const request = vi.fn().mockImplementation(async (url: string) => {
+      if (url === "/mdb/list") return [{ guid: "movies", name: "电影" }];
+      const item = { guid: "fnos-movie", title: "Movie", type: "Movie", ts: 60, duration: 600 };
+      if (url === "/favorite/list") return { list: [{ ...item, is_favorite: 1 }] };
+      if (url === "/play/list") return [item];
+      throw new Error(`unexpected URL: ${url}`);
+    });
+    (client as any).request = request;
+
+    await expect(client.getResumeItems()).resolves.toMatchObject([
+      { user: { IsPlayed: false, playbackPosition: 60, playedPercentage: 10 } },
+    ]);
+    await expect(client.getFavoriteItems()).resolves.toMatchObject([{ user: { IsFavorite: true } }]);
+    await expect(client.getLibraries()).resolves.toMatchObject([
+      { url: "https://fnos.example/v/library/movies", id: "movies", name: "电影" },
+    ]);
   });
 });
 

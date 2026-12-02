@@ -6,6 +6,7 @@ import { useRoute } from "vue-router";
 import { message } from "ant-design-vue";
 
 import { useConfigStore } from "@/options/stores/config.ts";
+import { useDisplay } from "@/options/composables/useDisplay.ts";
 import { useAntdConfig } from "@/options/plugins/antd.ts";
 import { registerMessageApi } from "@/options/plugins/message.ts";
 
@@ -14,6 +15,7 @@ import Topbar from "./views/Layout/Topbar.vue";
 
 const { locale: currentVueI18nLocal, t } = useI18n({ useScope: "global" });
 const route = useRoute();
+const display = useDisplay();
 
 const configStore = useConfigStore();
 const { locale: antdLocale, themeConfig, themeVars } = useAntdConfig();
@@ -32,6 +34,7 @@ const pageRouteName = computed(() => {
   if (!mainSectionName.value || leafName === mainSectionName.value) return mainSectionName.value;
   // 常规设置下的页签共享同一个页面标题，具体页签信息已经由 Tab 栏表达。
   if (mainSectionName.value === "Settings" && leafName.startsWith("SetBase")) return "SetBase";
+  if (route.matched.some(({ name }) => name === "MediaServer")) return "MediaServer";
   return leafName;
 });
 
@@ -94,7 +97,7 @@ async function setIgnoreWrongPixelRatio() {
     <a-layout id="ptd">
       <!-- 页面缩放异常提示 -->
       <a-alert
-        v-if="(pixelRatio > 1.1 || pixelRatio < 0.8) && !configStore.ignoreWrongPixelRatio"
+        v-if="display.lgAndUp.value && (pixelRatio > 1.1 || pixelRatio < 0.8) && !configStore.ignoreWrongPixelRatio"
         banner
         closable
         :message="t('layout.header.wrongPixelRatioNotice')"
