@@ -4,7 +4,7 @@
  * TV-Vault prohibits automated HTML scraping. Search exclusively through its XML API.
  */
 import type { ISearchEntryRequestConfig, ISearchResult, ISiteMetadata, ITorrent } from "../types";
-import { EResultParseStatus } from "../types";
+import { EResultParseStatus, NoUserInputError } from "../types";
 import PrivateSite from "../schemas/AbstractPrivateSite.ts";
 import { parseSizeString } from "../utils/filesize.ts";
 
@@ -260,6 +260,15 @@ function getRipSubtitle(torrent: Element): string {
   return parts.filter(Boolean).join(" ");
 }
 
+function buildDownloadUrl(siteUrl: string, id: string, torrentPass: string, authkey?: string): string {
+  const download = new URL("torrents.php", siteUrl);
+  download.searchParams.set("action", "download");
+  download.searchParams.set("id", id);
+  download.searchParams.set("torrent_pass", torrentPass);
+  if (authkey) download.searchParams.set("authkey", authkey);
+  return download.toString();
+}
+
 function parseXmlSearch(xml: Document, siteUrl: string, torrentPass: string, authkey: string): ITorrent[] {
   const root = xml.documentElement;
   if (!root || root.localName.toLowerCase() !== "searchresults" || root.getElementsByTagName("parsererror").length) {
@@ -354,12 +363,7 @@ function parseXmlSearch(xml: Document, siteUrl: string, torrentPass: string, aut
         /* No valid download URL in this record. */
       }
     } else if (torrentPass) {
-      const download = new URL("torrents.php", siteUrl);
-      download.searchParams.set("action", "download");
-      download.searchParams.set("id", id);
-      download.searchParams.set("torrent_pass", torrentPass);
-      if (authkey) download.searchParams.set("authkey", authkey);
-      torrent.link = download.toString();
+      torrent.link = buildDownloadUrl(siteUrl, id, torrentPass, authkey);
     }
     return [torrent];
   });
@@ -392,14 +396,12 @@ export const siteMetadata: ISiteMetadata = {
       ),
     })),
   ],
-  // torrent_pass 是稳定的下载凭据；authkey 会定期轮换。两者都参与搜索/下载，
-  // 因此都在表单上声明为必填，避免保存后才在搜索时收到 noUserInput 提示。
   userInputSettingMeta: [
     {
       name: "torrentPass",
-      label: "Torrent Pass（必填，用于生成下载链接）",
-      hint: "从种子下载链接或 RSS 地址中获取，长期不变。不要将密钥粘贴到公开对话或代码中。",
-      required: true,
+      label: "Torrent Pass（选填）",
+      hint: "仅在搜索结果缺少下载链接时用于生成链接，可从站点的种子下载链接或 RSS 地址中获取。",
+      required: false,
     },
     {
       name: "authkey",
@@ -413,6 +415,17 @@ export const siteMetadata: ISiteMetadata = {
 };
 
 export default class TVVault extends PrivateSite {
+  public override async getTorrentDownloadLink(torrent: ITorrent): Promise<string> {
+    if (!torrent.link && /^\d+$/.test(String(torrent.id))) {
+      const settings = this.userConfig.inputSetting;
+      const torrentPass = settings?.torrentPass?.trim();
+      if (!torrentPass) throw new NoUserInputError("请配置 TV-Vault Torrent Pass 以生成下载链接");
+      const link = buildDownloadUrl(this.url, String(torrent.id), torrentPass, settings?.authkey?.trim());
+      return super.getTorrentDownloadLink({ ...torrent, link });
+    }
+    return super.getTorrentDownloadLink(torrent);
+  }
+
   public override async getSearchResult(
     keywords?: string,
     searchEntry: ISearchEntryRequestConfig = {},
@@ -426,11 +439,10 @@ export default class TVVault extends PrivateSite {
     // torrent_pass 决定下载链接能否生成；authkey 决定 XML 搜索能否进行（站点只允许走 XML API）。
     // 在本方法内直接返回 noUserInput 状态：本方法整体覆盖了基类实现，抛 NoUserInputError
     // 不会再被基类的 try/catch 转成状态，只会让调用方拿到一个未分类的异常。
-    if (!torrentPass || !authkey) {
-      const missing = [!torrentPass && "Torrent Pass", !authkey && "Authkey"].filter(Boolean).join(" / ");
+    if (!authkey) {
       return {
         status: EResultParseStatus.noUserInput,
-        statusMsg: `请先配置 TV-Vault ${missing}（Authkey 会定期轮换，失效后重新粘贴即可）`,
+        statusMsg: "请先配置 TV-Vault Authkey（会定期轮换，失效后重新粘贴即可）",
         data: [],
       };
     }

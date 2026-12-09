@@ -3,6 +3,7 @@
  * @PTPPDefinitions https://github.com/chenbin3625/PT-Plugin-Plus/blob/dev/resource/sites/speedapp.io/config.json
  */
 import type {
+  IElementQuery,
   ISiteMetadata,
   ISearchEntryRequestConfig,
   ISearchInput,
@@ -26,24 +27,23 @@ const averageSeedingTimeTrans: string[] = ["Average seed time", "平均种子时
 const uploadedTrans: string[] = ["Uploaded", "已上传"];
 const downloadedTrans: string[] = ["Downloaded", "已下载"];
 
-/**
- * 顶栏 `data-app-user-value` 属性里是服务端下发的整串用户 JSON（含入站时间、最近访问时间等），
- * 无法再用 CSS 选择器取子字段，这里按 key 用正则抠出时间并转成时间戳。
- */
-const parseUserJsonTime =
-  (key: string) =>
-  (value: string): number | undefined => {
-    const matched = new RegExp(`"${key}":"([^"]+)"`).exec(String(value ?? ""));
-    return matched ? Date.parse(matched[1]) : undefined;
+function userJsonField(key: "id" | "createdAt" | "lastAccess"): IElementQuery {
+  return {
+    selector: "[data-app-user-value]",
+    elementProcess: (element: HTMLElement) => {
+      try {
+        const value: unknown = JSON.parse(element.getAttribute("data-app-user-value") ?? "")?.[key];
+        if (key === "id") {
+          return typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : undefined;
+        }
+        const timestamp = typeof value === "string" ? Date.parse(value) : NaN;
+        return Number.isFinite(timestamp) ? timestamp : undefined;
+      } catch {
+        return undefined;
+      }
+    },
   };
-
-/** 同上，从用户 JSON 里取数值字段（用户 id 等） */
-const parseUserJsonNumber =
-  (key: string) =>
-  (value: string): number | undefined => {
-    const matched = new RegExp(`"${key}":(\\d+)`).exec(String(value ?? ""));
-    return matched ? Number(matched[1]) : undefined;
-  };
+}
 
 const categoryMapXXX: Record<number, string> = {
   15: "XXX Movies",
@@ -425,11 +425,7 @@ export const siteMetadata: ISiteMetadata = {
         selectors: {
           name: { selector: ".app-user-menu .fw-bold a[href='/profile']" },
           // 用户 id 也只在页面下发的用户 JSON 里，供下面的成员接口使用
-          id: {
-            selector: "[data-app-user-value]",
-            attr: "data-app-user-value",
-            filters: [parseUserJsonNumber("id")],
-          },
+          id: userJsonField("id"),
           // 未读通知数改由 Vue 组件下发，但计数仍由服务端写进组件的 props 属性里
           messageCount: {
             selector: "[data-symfony--ux-vue--vue-component-value='Base/TopBarNotifications']",
@@ -441,20 +437,8 @@ export const siteMetadata: ISiteMetadata = {
             filters: [{ name: "trim" }],
           },
           // 入站时间 / 最近访问时间在页面服务端下发的用户 JSON 里（`createdAt` / `lastAccess`）
-          joinTime: {
-            selector: "[data-app-user-value]",
-            attr: "data-app-user-value",
-            filters: [parseUserJsonTime("createdAt")],
-          },
-          lastAccessAt: {
-            selector: "[data-app-user-value]",
-            attr: "data-app-user-value",
-            filters: [parseUserJsonTime("lastAccess")],
-          },
-          // 上传权限需要申请
-          uploads: {
-            text: 0,
-          },
+          joinTime: userJsonField("createdAt"),
+          lastAccessAt: userJsonField("lastAccess"),
         },
       },
       {
@@ -620,7 +604,7 @@ export default class SpeedApp extends PrivateSite {
 
     if (userInfo.status === EResultParseStatus.success && userInfo.id) {
       try {
-        const { data } = await this.request<any>(
+        const { data } = await this.request<{ seeding?: { size?: unknown }; uploads?: unknown }>(
           {
             url: `/api/members/${userInfo.id}`,
             responseType: "json",
@@ -628,10 +612,11 @@ export default class SpeedApp extends PrivateSite {
           },
           false, // JSON 接口失败时只跳过本步，不做登录态断言
         );
-        if (typeof data?.seeding?.size === "number") {
-          userInfo.seedingSize = data.seeding.size;
+        const size = data?.seeding?.size;
+        if (typeof size === "number" && Number.isFinite(size) && size >= 0) {
+          userInfo.seedingSize = size;
         }
-        if (typeof data?.uploads === "number") {
+        if (typeof data?.uploads === "number" && Number.isSafeInteger(data.uploads) && data.uploads >= 0) {
           userInfo.uploads = data.uploads;
         }
       } catch {

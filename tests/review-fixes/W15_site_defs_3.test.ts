@@ -716,6 +716,26 @@ describe("W15_site_defs_3 regression tests", () => {
     await expect(site.getTorrentDownloadLink({ id: 55, title: "Test" } as any)).rejects.toThrow(/未返回有效的下载链接/);
   });
 
+  it.each([
+    ["缺少字段", {}, undefined, undefined],
+    ["空值", { uploads: null, seeding_size: null }, undefined, undefined],
+    ["空字符串", { uploads: "", seeding_size: " " }, undefined, undefined],
+    ["不可解析的值", { uploads: "未知", seeding_size: "N/A" }, undefined, undefined],
+    ["真实零值", { uploads: 0, seeding_size: "0 B" }, 0, 0],
+    ["带单位的体积", { uploads: "17", seeding_size: "1.5 GiB" }, 17, 1.5 * 1024 ** 3],
+    ["字节数", { uploads: 3, seeding_size: 1024 }, 3, 1024],
+  ] as const)("Piggo 刷新账号统计：%s", async (_label, optionalStats, uploads, seedingSize) => {
+    const site = new Piggo(decodeMeta(piggoMeta), { inputSetting: { token: "test-token" } });
+    const stats = { seeding: 8, uploaded: "2 GiB", downloaded: "1 GiB", ...optionalStats };
+    mocks.request.mockResolvedValueOnce(mockRes({ code: 0, data: { user: { stats } } }, "/me", site.url));
+
+    const info = await site.getUserInfoResult();
+    expect(info.status).toBe(EResultParseStatus.success);
+    expect(info.seeding).toBe(8);
+    expect(info.uploads).toBe(uploads);
+    expect(info.seedingSize).toBe(seedingSize);
+  });
+
   it("F0286 pter: extracts game torrent id and clean /detailsgame.php?id=... url without leaking passkey/downhash", () => {
     const site = new Pter(decodeMeta(pterMeta));
     const gameListConfig = pterMeta.list![1];

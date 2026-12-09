@@ -1,5 +1,5 @@
 import { ref, computed, reactive } from "vue";
-import { type ISiteUserConfig, type IUserInfo, EResultParseStatus, TSiteID } from "@ptd/site";
+import { type ISiteUserConfig, type IUserInfo, cleanLevelName, EResultParseStatus, TSiteID } from "@ptd/site";
 import { sendMessage } from "@/messages.ts";
 import { i18n } from "@/options/plugins/i18n.ts";
 import { useRuntimeStore } from "@/options/stores/runtime.ts";
@@ -10,6 +10,7 @@ import { useConfigStore } from "@/options/stores/config.ts";
 
 import { fixUserInfo } from "./format.ts";
 import { isSiteOffline, loadAllAddedSiteMetadata } from "./siteMetadata.ts";
+import { getSiteLevelMetadata } from "./siteMetadataCache.ts";
 
 /** 最近一次刷新失败的信息：保留上一次成功的数据，同时把失败状态挂到行上。 */
 export interface IFlushFailure {
@@ -59,7 +60,17 @@ export function formatFlushStatusMsg(statusMsg?: string): string | undefined {
 const metadataStore = useMetadataStore();
 
 export const perSiteLastUserData = ref<Record<TSiteID, IUserInfoItem>>({});
-export const tableData = computed(() => Object.values(perSiteLastUserData.value));
+export const tableData = computed(() =>
+  Object.values(perSiteLastUserData.value).map((row) => {
+    // v0.0.31 调整了 1PTBar 的等级编号；旧快照里的名称仍然有效。
+    if (row.site !== "1ptba" || !row.levelName) return row;
+    const name = cleanLevelName(row.levelName);
+    const level = getSiteLevelMetadata(row.site).levelRequirements.find((requirement) =>
+      [requirement.name, ...(requirement.nameAka ?? [])].some((alias) => cleanLevelName(alias) === name),
+    );
+    return level && row.levelId !== level.id ? { ...row, levelId: level.id } : row;
+  }),
+);
 
 /** 表格首次加载 / 重新加载期间为 true，供页面显示表格 loading 占位 */
 export const isTableDataLoading = ref<boolean>(false);

@@ -21,15 +21,14 @@
  * `/ping`、`/me` 不限。下面的 `search.requestDelay` 与 `download.interval` 就是按这两个限额配的。
  *
  * 接口没给的东西（不是解析问题，别去猜选择器）：简介、passkey、权限列表、促销（free / 2x）、
- * 评论数、发布人、做种体积都不返回；搜索条目也不带下载链接，要按种子调 `/download-link` 现签
+ * 评论数、发布人都不返回；搜索条目也不带下载链接，要按种子调 `/download-link` 现签
  * （约 24 小时有效，成功 announce 后作废）。
  *
  * ✅ 2026-11-13 按 #1706 反馈者贴出的 `/me` 真实响应复核（`data.user.id` / `username` /
  *   `class.name` / `created_at` / `last_access` / `mail_unread.total`、`stats.{uploaded,
  *   downloaded,true_uploaded,true_downloaded,ratio,true_ratio,seeding,leeching,seed_time,bonus,
  *   seed_points,seed_points_per_hour,seedbonus_per_hour,invites}`、`donor`）：现有选择器与之一一
- *   对应，**无需改动**；「我的数据」里仍为空的做种体积、发种数是上面说的接口缺口（`/me` 既不返回
- *   `seeding_size`，也没有发种计数），不是解析漏字段。
+ *   对应。旧版响应省略做种体积和发种数；新版响应提供这两项时才记录。
  *
  * 种子标签同理：站点前台在列表上打的「完结 / 中字 / 官方 / 禁转 / 中英双语」这类标记接口不返回，
  * `/catalog` 的 taxonomies 里也没有对应的分组（只有官组、来源、介质、编码、音轨、分辨率、HDR、
@@ -46,13 +45,15 @@
 import type { AxiosRequestConfig, AxiosResponse } from "axios";
 
 import PrivateSite from "../schemas/AbstractPrivateSite.ts";
-import { NoUserInputError, type ISearchInput, type ISiteMetadata, type ITorrent } from "../types";
+import { NoUserInputError, type ISearchInput, type ISiteMetadata, type ITorrent, type IUserInfo } from "../types";
 import {
   buildCategoryOptionsFromDict,
+  definedFilters,
   parseTimeToLiveToDate,
   parseTimeToLiveToSeconds,
   parseTimeWithZone,
   restoreSecureLink,
+  sizePattern,
 } from "../utils";
 
 /** 实验室接口根地址：独立域名按仓库惯例 rot13 存放，运行时还原（不出现明文网址） */
@@ -381,6 +382,7 @@ export const siteMetadata: ISiteMetadata = {
     process: [
       {
         requestConfig: { url: `${API_BASE}/me`, method: "POST", responseType: "json" },
+        fields: ["uploads", "seedingSize"],
         // 一个 /me 就够：资料、统计、等级、积分三项、做种 / 下载数都在里面。
         // 注意选择器是在**整个响应信封**上取值（AbstractPrivateSite 传进来的是 res.data），所以要带 data. 前缀。
         selectors: {
@@ -399,11 +401,9 @@ export const siteMetadata: ISiteMetadata = {
           trueDownloaded: { selector: "data.user.stats.true_downloaded", filters: [{ name: "parseSize" }] },
           ratio: { selector: "data.user.stats.ratio", filters: [{ name: "parseNumber" }] },
           trueRatio: { selector: "data.user.stats.true_ratio", filters: [{ name: "parseNumber" }] },
-          uploads: { selector: "data.user.stats.uploads", text: 0 },
           seeding: { selector: "data.user.stats.seeding", text: 0 },
           leeching: { selector: "data.user.stats.leeching", text: 0 },
           seedingTime: { selector: "data.user.stats.seed_time", filters: [parseSiteDuration], text: 0 },
-          seedingSize: { selector: "data.user.stats.seeding_size", filters: [{ name: "parseSize" }], text: 0 },
           // 积分三项：🥫饲料（bonus）/ 做种积分（seed_points）/ 时魔（seedbonus_per_hour，基础值，见文件头说明）
           bonus: { selector: "data.user.stats.bonus", text: 0 },
           seedingBonus: { selector: "data.user.stats.seed_points", text: 0 },
@@ -512,6 +512,25 @@ export const siteMetadata: ISiteMetadata = {
 };
 
 export default class Piggo extends PrivateSite {
+  protected parseUserInfoForUploads(userInfo: IUserInfo, body: object): IUserInfo {
+    const uploads = this.getFieldData(body, { selector: "data.user.stats.uploads" });
+    if (Number.isSafeInteger(uploads) && uploads >= 0) userInfo.uploads = uploads;
+    return userInfo;
+  }
+
+  protected parseUserInfoForSeedingSize(userInfo: IUserInfo, body: object): IUserInfo {
+    const size = this.getFieldData(body, { selector: "data.user.stats.seeding_size" });
+    if (typeof size === "number" && Number.isFinite(size) && size >= 0) {
+      userInfo.seedingSize = size;
+    } else if (
+      typeof size === "string" &&
+      (/^\d+(?:[,\s]\d{3})*$/.test(size) || (sizePattern.test(size) && /\d/.test(size)))
+    ) {
+      userInfo.seedingSize = definedFilters.parseSize(size);
+    }
+    return userInfo;
+  }
+
   /** 存取令牌：个人中心签发，等同账号密码；粘贴时顺手兼容 `Bearer ` 前缀 */
   private get token(): string {
     return String(this.userConfig.inputSetting?.token ?? "")

@@ -200,7 +200,6 @@ export const siteMetadata: ISiteMetadata = {
    * 站点公告（rules）给出的 H&R 规则：下载后需保持分享率 1 以上且做种 72 小时。
    */
   userInfo: {
-    pickLast: ["id"],
     process: [
       {
         // 顶栏是全局模板：请求首页就能拿到指向自己资料页的链接，先换出用户 id

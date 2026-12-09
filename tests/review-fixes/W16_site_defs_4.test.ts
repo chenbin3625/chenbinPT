@@ -78,6 +78,7 @@ const { siteMetadata: springsundayMeta } = await import("@ptd/site/definitions/s
 const { default: SunnyPT, siteMetadata: sunnyptMeta } = await import("@ptd/site/definitions/sunnypt.ts");
 const { siteMetadata: tangptMeta } = await import("@ptd/site/definitions/tangpt.ts");
 const { siteMetadata: tlMeta } = await import("@ptd/site/definitions/torrentleech.ts");
+const { siteMetadata: torrentingMeta } = await import("@ptd/site/definitions/torrenting.ts");
 const { siteMetadata: tr4kerMeta } = await import("@ptd/site/definitions/tr4ker.ts");
 const { default: TVVault, siteMetadata: tvvaultMeta } = await import("@ptd/site/definitions/tvvault.ts");
 const { default: U3C3, siteMetadata: u3c3Meta } = await import("@ptd/site/definitions/u3c3.ts");
@@ -112,6 +113,16 @@ function okRes(data: any, responseURL: string, status: number = 200) {
     request: { responseURL },
     config: { url: responseURL },
   };
+}
+
+function mockSpeedAppProfile(userJson: string) {
+  const profile = makeDoc("<div data-app-user-value></div>");
+  profile.querySelector("[data-app-user-value]")!.setAttribute("data-app-user-value", userJson);
+  const menu = makeDoc(`<a href="/snatch/seeding" title="Uploaded">2 GiB</a>
+    <a href="/snatch/leeching" title="Downloaded">1 GiB</a>`);
+  mocks.request
+    .mockResolvedValueOnce(okRes(profile, "https://speedapp.io/profile"))
+    .mockResolvedValueOnce(okRes(menu, "https://speedapp.io/profile/menu-stats"));
 }
 
 describe("W16_site_defs_4 regression tests", () => {
@@ -575,15 +586,88 @@ describe("W16_site_defs_4 regression tests", () => {
     expect(torrents[0].ext_imdb).toBe("tt0133093");
   });
 
-  it("F0312 & F0316 tvvault: does not extend cooldown on persisted rejection/storage failure and parses relative XML details URL", async () => {
+  it("Torrenting 切换账号后从当前会话取得 ID，无法识别账号时停止刷新", async () => {
+    const site = new PrivateSite(torrentingMeta);
+    const home = makeDoc('<div class="hdr-user"><a href="/user.php?id=22">Profile</a></div>');
+    const profile = makeDoc(`<h1 class="up-username">account-22</h1>
+      <div class="up-stat"><div class="up-stat-label">Uploaded</div><div class="up-stat-value">2 GiB</div></div>
+      <div class="up-stat"><div class="up-stat-label">Downloaded</div><div class="up-stat-value">1 GiB</div></div>`);
+    mocks.request
+      .mockResolvedValueOnce(okRes(home, site.url))
+      .mockResolvedValueOnce(okRes(profile, site.url + "user.php?id=22"));
+
+    const info = await site.getUserInfoResult({ id: 11 });
+    expect(mocks.request.mock.calls.map(([config]) => [config.url, config.params?.id])).toEqual([
+      ["/", undefined],
+      ["/user.php", 22],
+    ]);
+    expect(info).toMatchObject({ status: EResultParseStatus.success, id: 22, name: "account-22" });
+
+    mocks.request.mockResolvedValueOnce(okRes(makeDoc("<main></main>"), site.url));
+    const missingId = await site.getUserInfoResult(info);
+    expect(missingId.status).toBe(EResultParseStatus.parseError);
+    expect(missingId.id).toBeUndefined();
+    expect(mocks.request).toHaveBeenCalledTimes(3);
+  });
+
+  it.each([
+    ["有统计", { uploads: 23, seeding: { size: 1024 } }, 23, 1024],
+    ["真实零值", { uploads: 0, seeding: { size: 0 } }, 0, 0],
+    ["缺少统计", {}, undefined, undefined],
+    ["请求失败", new Error("offline"), undefined, undefined],
+  ] as const)("SpeedApp 使用顶层用户 ID 请求成员统计：%s", async (_label, member, uploads, seedingSize) => {
+    const site = new SpeedApp(decodeMeta(speedappMeta));
+    const createdAt = "2024-01-02T03:04:05Z";
+    const lastAccess = "2026-12-01T10:00:00Z";
+    mockSpeedAppProfile(
+      JSON.stringify({ group: { id: 7, createdAt: lastAccess }, id: 42, createdAt, lastAccess }, null, 2),
+    );
+    if (member instanceof Error) mocks.request.mockRejectedValue(member);
+    else mocks.request.mockResolvedValueOnce(okRes(member, "https://speedapp.io/api/members/42"));
+
+    const info = await site.getUserInfoResult({ uploads: 17 });
+    const urls = mocks.request.mock.calls.map(([config]) => config.url);
+    expect(urls.slice(0, 2)).toEqual(["/profile", "/profile/menu-stats"]);
+    // 网络错误会由请求层重试，每次都应使用本次登录用户的 ID。
+    expect(new Set(urls.slice(2))).toEqual(new Set(["/api/members/42"]));
+    expect(info).toMatchObject({
+      status: EResultParseStatus.success,
+      id: 42,
+      uploaded: 2 * 1024 ** 3,
+      joinTime: Date.parse(createdAt),
+      lastAccessAt: Date.parse(lastAccess),
+    });
+    expect(info.uploads).toBe(uploads);
+    expect(info.seedingSize).toBe(seedingSize);
+  });
+
+  it.each([
+    ["JSON 截断", "{broken"],
+    ["字段类型错误", '{"group":{"id":7},"id":"42","createdAt":"invalid","lastAccess":123}'],
+  ])("SpeedApp 遇到%s时保留菜单统计并跳过成员请求", async (_label, json) => {
+    mockSpeedAppProfile(json);
+    const info = await new SpeedApp(decodeMeta(speedappMeta)).getUserInfoResult();
+    expect(info.status).toBe(EResultParseStatus.success);
+    expect(info.downloaded).toBe(1024 ** 3);
+    expect(info.id).toBeUndefined();
+    expect(info.joinTime).toBeUndefined();
+    expect(info.lastAccessAt).toBeUndefined();
+    expect(mocks.request).toHaveBeenCalledTimes(2);
+  });
+
+  it("F0312 & F0316 tvvault: preserves cooldown and searches XML with only an Authkey", async () => {
     vi.useFakeTimers();
     const baseMs = 1_800_000_000_000;
     vi.setSystemTime(baseMs);
 
     const site = new TVVault(decodeMeta(tvvaultMeta), {
       allowSearch: true,
-      inputSetting: { authkey: "secret-auth", torrentPass: "secret-pass" },
+      inputSetting: { authkey: "secret-auth" },
     });
+    expect(tvvaultMeta.userInputSettingMeta?.find((setting) => setting.name === "torrentPass")?.required).toBe(false);
+    const noAuth = new TVVault(decodeMeta(tvvaultMeta), { allowSearch: true });
+    expect((await noAuth.getSearchResult("doctor who")).status).toBe(EResultParseStatus.noUserInput);
+    expect(mocks.request).not.toHaveBeenCalled();
 
     // Persisted saved timestamp 200s ago (101s left in 301s cooldown)
     const savedSec = Math.floor(baseMs / 1000) - 200;
@@ -604,6 +688,11 @@ describe("W16_site_defs_4 regression tests", () => {
               <title>S01E01</title>
               <size>500000000</size>
             </item>
+            <item>
+              <details>torrents.php?id=10&amp;torrentid=21</details>
+              <title>S01E02</title>
+              <download>/torrents.php?action=download&amp;id=21</download>
+            </item>
           </show>
         </searchresults>`,
         "https://tv-vault.me/xmlsearch.php",
@@ -612,9 +701,26 @@ describe("W16_site_defs_4 regression tests", () => {
 
     const res = await site.getSearchResult("doctor who");
     expect(res.status).toBe(EResultParseStatus.success);
-    expect(res.data).toHaveLength(1);
+    expect(res.data).toHaveLength(2);
     expect(res.data[0].id).toBe("20");
     expect(res.data[0].url).toBe("https://tv-vault.me/torrents.php?id=10&torrentid=20");
+    expect(res.data[0].link).toBeUndefined();
+    await expect(site.getTorrentDownloadLink(res.data[0])).rejects.toThrow("Torrent Pass");
+    await expect(site.getTorrentDownloadLink(res.data[1])).resolves.toBe(
+      "https://tv-vault.me/torrents.php?action=download&id=21",
+    );
+
+    const withPass = new TVVault(decodeMeta(tvvaultMeta), {
+      inputSetting: { authkey: "secret-auth", torrentPass: "secret-pass" },
+    });
+    const url = new URL(await withPass.getTorrentDownloadLink(res.data[0]));
+    expect(url.origin).toBe("https://tv-vault.me");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      action: "download",
+      id: "20",
+      torrent_pass: "secret-pass",
+      authkey: "secret-auth",
+    });
   });
 
   it("F0313 & F0314 u3c3: respects allowSearch/enabled guards, classifies token failures, and refreshes token after TTL", async () => {
