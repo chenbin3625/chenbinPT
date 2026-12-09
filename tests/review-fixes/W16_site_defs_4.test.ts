@@ -582,7 +582,7 @@ describe("W16_site_defs_4 regression tests", () => {
 
     const site = new TVVault(decodeMeta(tvvaultMeta), {
       allowSearch: true,
-      inputSetting: { authkey: "secret-auth" },
+      inputSetting: { authkey: "secret-auth", torrentPass: "secret-pass" },
     });
 
     // Persisted saved timestamp 200s ago (101s left in 301s cooldown)

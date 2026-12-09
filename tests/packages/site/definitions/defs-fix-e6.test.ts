@@ -608,11 +608,15 @@ describe("E6 zhixing：URL、分页上限/去重与失败语义", () => {
 // ---------------------------------------------------------------------------
 // yinguskg（L-38）
 // ---------------------------------------------------------------------------
-describe("E6 yinguskg：已标记为死站", () => {
-  it("上游 2d8f1fab 标记 isDead 并注释掉其余配置后，不再依赖已死亡的 kunlun.ts", () => {
-    // 原 L-38 用例验证内联的 invites 配置；站点死亡后 userInfo 整体注释掉，改为断言死站状态
-    expect(yinguskg.isDead).toBe(true);
-    expect(yinguskg.userInfo).toBeUndefined();
+describe("E6 yinguskg：复活并迁移域名", () => {
+  it("恢复 userInfo 与分类配置，旧域放入 legacyUrls，并保留本地修正后的分类映射", () => {
+    expect(yinguskg.isDead).not.toBe(true);
+    expect(yinguskg.urls).toContain("https://pt.yinghuapt.top/");
+    expect(yinguskg.legacyUrls).toContain("https://pt.ying.us.kg/");
+    expect(yinguskg.userInfo).toBeDefined();
+
+    const category = yinguskg.category!.find((item) => item.key === "cat")!;
+    expect(category.options.find((option) => option.name === "动漫")!.value).toBe(405);
   });
 });
 
