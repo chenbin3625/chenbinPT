@@ -12,6 +12,8 @@ docs/*
 ## Build files
 dist
 dist-*
+# GitHub Release 附件（本地构建产物，不随仓库提交）
+/build/
 # WXT 生成的类型与缓存（wxt prepare / build 时重建）
 .wxt/
 *.local
@@ -234,6 +236,9 @@ CLAUDE.md
 .mnemon/
 .tmp-*/
 .kunsdd/
+
+# 运行环境生成的技能目录，与上面的本地工具目录同理，不入库。
+/skills/
 
 # 代码审查/运行时探针的临时输出（截图、探测脚本、日志），不属交付物。
 # 注（2026-10-04）：这个目录曾被 `git add -A` 误提交 106 个文件（8.3 MB），
