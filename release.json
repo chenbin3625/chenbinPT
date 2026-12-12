@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "repo": "chenbinPT",
+  "provider": "github",
+  "github_repo": "chenbin3625/chenbinPT",
+  "branch": "refactor/antd",
+  "tag_prefix": "v",
+  "latest": true,
+  "tools": ["git", "gh", "npm", "sha256sum", "zip"],
+  "version_hook": "scripts/release-version.sh",
+  "prepare_hook": "scripts/release-prepare.sh",
+  "build_hook": "scripts/release-build.sh",
+  "commit_paths": ["package.json", "package-lock.json"],
+  "verify": ["npm run verify", "npm run test:security"]
+}
