@@ -15,7 +15,7 @@ beforeEach(() => {
   document.body.innerHTML = "";
 });
 
-async function mountDialog() {
+async function mountDialog(filter?: string) {
   const pinia = prepareOptionsPinia();
   const { useRuntimeStore } = await import("@/options/stores/runtime.ts");
   const { useMetadataStore } = await import("@/options/stores/metadata.ts");
@@ -32,7 +32,7 @@ async function mountDialog() {
   const { default: SaveSnapshotDialog } = await import("@/options/views/Overview/SearchEntity/SaveSnapshotDialog.vue");
   const view = mountOptionsView(SaveSnapshotDialog, {
     pinia,
-    props: { modelValue: true, "onUpdate:modelValue": onUpdate },
+    props: { modelValue: true, filter, "onUpdate:modelValue": onUpdate },
   });
   await view.settle(80);
 
@@ -89,8 +89,25 @@ describe("SaveSnapshotDialog", () => {
       await view.settle();
 
       expect(saveSpy).toHaveBeenCalledTimes(1);
-      expect(saveSpy).toHaveBeenCalledWith("my snapshot");
+      expect(saveSpy).toHaveBeenCalledWith("my snapshot", undefined);
       expect(onUpdate).toHaveBeenLastCalledWith(false);
+    } finally {
+      view.unmount();
+    }
+  });
+
+  it("把当前筛选词作为第二个参数随快照一起保存", async () => {
+    const { view, input, saveButton, saveSpy } = await mountDialog("tags:Free");
+    try {
+      input()!.value = "  my snapshot  ";
+      input()!.dispatchEvent(new Event("input", { bubbles: true }));
+      await view.settle();
+
+      saveButton()!.click();
+      await view.settle();
+
+      expect(saveSpy).toHaveBeenCalledTimes(1);
+      expect(saveSpy).toHaveBeenCalledWith("my snapshot", "tags:Free");
     } finally {
       view.unmount();
     }

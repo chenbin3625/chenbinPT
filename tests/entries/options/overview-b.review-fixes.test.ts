@@ -78,11 +78,14 @@ vi.mock("@/options/views/Overview/SearchEntity/utils/filter.ts", async () => {
     filterTableItems,
   };
 
+  const recordUserSearchFilter = vitest.fn();
+
   return {
     tableCustomFilter: filterMock.state,
     getActiveTagFilterNames,
     toggleTagFilter,
     updateTableFilterNow: updateTableFilterValueFn,
+    recordUserSearchFilter,
   };
 });
 

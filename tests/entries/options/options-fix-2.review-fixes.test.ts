@@ -61,7 +61,11 @@ vi.mock("@/options/views/Overview/SearchEntity/utils/filter.ts", async () => {
     buildFilterDictFn,
   };
 
-  return { tableCustomFilter: filterMock.state, updateTableFilterNow: updateTableFilterValueFn };
+  return {
+    tableCustomFilter: filterMock.state,
+    updateTableFilterNow: updateTableFilterValueFn,
+    recordUserSearchFilter: vitest.fn(),
+  };
 });
 
 /** 站点名 / favicon 子组件会去读 store 并打后台消息，这里只关心父组件结构 */

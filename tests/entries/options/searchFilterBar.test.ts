@@ -27,7 +27,13 @@ vi.mock("@/options/views/Overview/SearchEntity/utils/filter.ts", async () => {
     updateTableFilterValueFn,
     buildFilterDictFn,
   };
-  return { tableCustomFilter: filterMock.state, updateTableFilterNow: updateTableFilterValueFn };
+  const recordUserSearchFilter = vitest.fn();
+  filterMock.state.recordUserSearchFilter = recordUserSearchFilter;
+  return {
+    tableCustomFilter: filterMock.state,
+    updateTableFilterNow: updateTableFilterValueFn,
+    recordUserSearchFilter,
+  };
 });
 
 const emptyDict = () => ({

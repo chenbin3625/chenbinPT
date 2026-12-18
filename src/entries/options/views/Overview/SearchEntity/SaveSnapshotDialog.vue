@@ -11,6 +11,11 @@ const { t } = useI18n();
 
 const showDialog = defineModel<boolean>();
 
+const props = defineProps<{
+  /** 当前结果页的筛选词，随快照一起保存（ #1480 ） */
+  filter?: string;
+}>();
+
 const metadataStore = useMetadataStore();
 const runtimeStore = useRuntimeStore();
 
@@ -47,7 +52,7 @@ function saveSearchSnapshotData() {
   const name = normalizedSnapshotName.value;
   if (!name) return;
 
-  metadataStore.saveSearchSnapshotData(name);
+  metadataStore.saveSearchSnapshotData(name, props.filter);
   showDialog.value = false;
 }
 </script>

@@ -13,8 +13,9 @@ import {
   SyncOutlined,
   WarningOutlined,
 } from "@ant-design/icons-vue";
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { computed, onBeforeUnmount, onScopeDispose, ref, shallowRef, watch } from "vue";
+import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from "vue-router";
+import { useRouteQuery } from "@vueuse/router";
 import { useI18n } from "vue-i18n";
 import { useDisplay } from "@/options/composables/useDisplay.ts";
 import type { DataTableHeader } from "@/options/types/dataTable.ts";
@@ -26,7 +27,7 @@ import {
   promotionToTags,
 } from "@ptd/site";
 
-import { useMetadataStore } from "@/options/stores/metadata.ts";
+import { sanitizeSearchFilter, useMetadataStore } from "@/options/stores/metadata.ts";
 import { useConfigStore } from "@/options/stores/config.ts";
 import { useRuntimeStore, consumeRuntimeRestoreInterruption } from "@/options/stores/runtime.ts";
 import {
@@ -36,7 +37,7 @@ import {
   formatTimeAgo,
   stopEventPropagation,
 } from "@/options/utils.ts";
-import type { ISearchResultTorrent } from "@/shared/types.ts";
+import type { ISearchResultTorrent, TSearchSnapshotKey } from "@/shared/types.ts";
 
 import SiteName from "@/options/components/SiteName.vue";
 import SiteFavicon from "@/options/components/SiteFavicon/Index.vue";
@@ -74,7 +75,13 @@ import {
 } from "./utils/crossCheck.ts";
 
 // 主要助手方法
-import { getActiveTagFilterNames, tableCustomFilter, toggleTagFilter, updateTableFilterNow } from "./utils/filter";
+import {
+  applyTableFilterNow,
+  getActiveTagFilterNames,
+  tableCustomFilter,
+  toggleTagFilter,
+  updateTableFilterNow,
+} from "./utils/filter";
 import {
   cancelSearchQueue,
   captureSearchTaskEpoch,
@@ -251,7 +258,8 @@ const fullTableHeader = computed(
     ] as (DataTableHeader & { props?: any })[],
 );
 
-const { filterTableItems, buildAdvanceItemPropsFn } = tableCustomFilter;
+const { tableFilterRef, tableWaitFilterRef, buildFilterDictFn, filterTableItems, buildAdvanceItemPropsFn } =
+  tableCustomFilter;
 
 // 标题列标签点击筛选后，已激活的标签名（读的是与筛选条共用的 advanceFilterDictRef，故两边同步）
 const activeTagFilterNames = computed(() => getActiveTagFilterNames());
@@ -422,6 +430,98 @@ function onTableChange(_pagination: unknown, _filters: unknown, sorter: unknown)
 }
 
 const tableSelectedRaw = shallowRef<ISearchResultTorrent[]>([]);
+
+/**
+ * 筛选词 × 地址栏 filters × 快照保存的筛选词 × metadataStore.lastSearchFilter（ #1480 ）
+ *
+ * 读取时的优先级，自高到低：
+ *  1. 地址栏 filters：写在链接里（收藏 / 分享 / 前进后退 / 手动修改），进入页面或变化时以它为准；
+ *     没带 filters 的跳转不改变当前筛选词；
+ *  2. 快照保存的筛选词：切换到某个快照时以它为准（仅在该快照带了筛选词时），见 applySnapshotFilter；
+ *  3. 上一次的筛选词：仅在地址栏没有 filters、快照也没有筛选词且开启 saveLastFilter 时作为初始值，
+ *     见 utils/filter.ts；
+ *  4. 都没有时为空。
+ *
+ * 筛选词变化后写回两处，这样收藏页面即可同时保存搜索词与筛选词：
+ *  - store：仅「用户主动设置」的筛选词（手动输入、筛选条 / 标签快捷筛选）在 saveLastFilter 开启时写回
+ *    lastSearchFilter，见 recordUserSearchFilter；从地址栏 / 快照恢复的值不会被存成「上一次使用」；
+ *  - 地址栏：routeFilters（useRouteQuery），见下方 syncFiltersToRoute。
+ *
+ * 快照的筛选词只在「创建快照」时从当前筛选词采集（写入快照元信息），之后可在快照列表的编辑对话框中修改；
+ * 在快照页改动筛选词不会反写快照，只影响当前视图（与地址栏 / lastSearchFilter 的既有数据流一致）。
+ */
+
+/** 地址栏里的筛选词：与 route.query.filters 双向绑定，写回用 replace、不新增历史记录 */
+const routeFilters = useRouteQuery("filters");
+
+/** 地址栏 filters 的值（`?filters` / `?filters=` 视为空串），没带时返回 undefined */
+function getRouteFilters(value: typeof routeFilters.value): string | undefined {
+  if (value === undefined) return undefined;
+  return (Array.isArray(value) ? value[0] : value) ?? "";
+}
+
+/** 把筛选词应用到输入框与高级筛选字典；需在 doSearch 之后调用，否则会被其中的站点筛选重置覆盖 */
+function applyFilters(filters: string) {
+  buildFilterDictFn(filters);
+  tableWaitFilterRef.value = filters;
+}
+
+/**
+ * 把当前筛选词写回地址栏：只更新 filters（为空时移除）。
+ * 地址栏里还有 flush 时先不写 —— useRouteQuery 写回会把地址栏里的其它参数原样带上，而 flush 是一次性的
+ * 强制搜索信号，不能随 query 同步残留；清掉之后上面的 watch 会再执行到这里。
+ */
+function syncFiltersToRoute() {
+  if (route.query.flush !== undefined) return;
+  routeFilters.value = sanitizeSearchFilter(tableFilterRef.value) || undefined;
+}
+
+/**
+ * 切换到快照时应用快照里保存的筛选词（ #1480 ）。
+ * metadataStore 的恢复是异步的，所以先等 store 就绪再取，否则拿到的还是默认的空快照列表。
+ *
+ * 只在「切换到该快照」时调用：之后在快照页里增删筛选词是用户自己的操作，不再被快照反覆盖。
+ */
+async function applySnapshotFilter(snapshotId: TSearchSnapshotKey) {
+  await metadataStore.$onReady();
+
+  // 等待期间可能已经离开这个快照，或地址栏已经给出了优先级更高的 filters
+  if (normalizeRouteQueryValue(route.query.snapshot) !== snapshotId) return;
+  if (getRouteFilters(routeFilters.value) !== undefined) return;
+
+  const savedFilter = metadataStore.snapshots[snapshotId]?.filter;
+  if (typeof savedFilter !== "string") {
+    // 旧快照没有保存过筛选词：清掉上一轮实时搜索的站点筛选，保持当前筛选词（由 lastSearchFilter 兜底）
+    // 并立即同步表格与地址栏
+    tableCustomFilter.advanceFilterDictRef.value.site = { required: [], exclude: [] };
+    updateTableFilterNow();
+    syncFiltersToRoute();
+    return;
+  }
+
+  // 快照保存了筛选词：重建字典（同时清掉上一轮的站点筛选）并立即应用到表格；
+  // 与当前筛选词一致时同样重建，确保字典 / 输入框 / 站点筛选都被重置到快照保存值。
+  applyTableFilterNow(sanitizeSearchFilter(savedFilter));
+  syncFiltersToRoute();
+}
+
+/**
+ * 按「地址栏 filters > 保持当前筛选词」同步当前筛选词：
+ * 地址栏没带 filters 时保持当前筛选词并写回地址栏。
+ */
+function syncRouteFilters() {
+  const filters = getRouteFilters(routeFilters.value);
+  if (filters !== undefined) {
+    // 地址栏 filters 优先：分享 / 收藏的链接里可能同时带着快照与筛选词
+    if (filters !== sanitizeSearchFilter(tableFilterRef.value)) {
+      // 与当前筛选词一致时不动输入框：多半是写回地址栏引起的，此时输入框里可能有更新的输入
+      applyFilters(filters);
+    }
+  } else {
+    // 没带 filters：保持当前筛选词并写回地址栏
+    syncFiltersToRoute();
+  }
+}
 
 /**
  * V-15：快照加载的过期响应守卫。
@@ -642,10 +742,18 @@ watch(
   () => route.query,
   async (newParams, oldParams) => {
     const snapshotId = normalizeRouteQueryValue(newParams.snapshot);
-    // 本次路由变化的过期令牌：await 水合期间可能又发生了新的导航（含快照切换）
-    const loadToken = ++snapshotLoadToken;
+    const snapshotChanged =
+      snapshotId !== undefined && snapshotId !== normalizeRouteQueryValue(oldParams?.snapshot);
 
     if (snapshotId) {
+      if (!snapshotChanged) {
+        // 筛选词写回地址栏时 snapshot 不变，此时不必重复加载快照，也不重置快照视图
+        syncRouteFilters();
+        return;
+      }
+
+      // 本次路由变化的过期令牌：await 水合期间可能又发生了新的导航（含快照切换）
+      const loadToken = ++snapshotLoadToken;
       clearCrossSeedMode();
       const flush = isFlushQuery(newParams.flush);
 
@@ -684,10 +792,18 @@ watch(
           // 在进入 Pinia store 之前对普通对象做一次归一，避免逐条 mutation 触发 sessionStorage 全量写入
           normalizeSnapshotPromotions(data.searchResult);
           runtimeStore.search = { ...data, snapshot: snapshotId };
-          // 打开快照不应沿用上一轮实时搜索的站点筛选（否则新快照会看起来「没有结果」）
-          tableCustomFilter.advanceFilterDictRef.value.site = { required: [], exclude: [] };
-          updateTableFilterNow();
           buildAdvanceItemPropsFn();
+          // 快照数据就位后再按「地址栏 filters > 快照保存的筛选词 > 保持当前筛选词」同步筛选词；
+          // 必须避免先把上一轮实时搜索的筛选词写回地址栏，否则会被当作地址栏 filters 覆盖快照保存值
+          const routeFiltersValue = getRouteFilters(routeFilters.value);
+          if (routeFiltersValue !== undefined) {
+            // 地址栏 filters 优先：分享 / 收藏的链接里可能同时带着快照与筛选词
+            applyTableFilterNow(routeFiltersValue);
+            syncFiltersToRoute();
+          } else {
+            // 刚切到某个快照：交给快照里保存的筛选词（等 store 就绪后再判定）
+            void applySnapshotFilter(snapshotId).catch(() => {});
+          }
         })
         .catch(() => {
           // F13：快照读取失败（offscreen 不可用 / IndexedDB 数据缺失）原先没有任何 catch，
@@ -705,6 +821,8 @@ watch(
     }
 
     // 离开快照视图 & 普通搜索：同样先等 metadata 水合（随后 runSearch 里会读取搜索方案）
+    // 本次路由变化的过期令牌：await 水合期间可能又发生了新的导航（含快照切换）
+    const loadToken = ++snapshotLoadToken;
     await metadataStore.$onReady();
     if (loadToken !== snapshotLoadToken) return;
     if (normalizeRouteQueryValue(route.query.snapshot) !== undefined) return;
@@ -748,8 +866,27 @@ watch(
       invalidateSearchTasks();
       void runSearch(decision.search, decision.plan ?? "default");
     }
+
+    // 地址栏 filters 优先级最高；需在 runSearch/doSearch 之后调用，否则会被其中的站点筛选重置覆盖
+    syncRouteFilters();
   },
   { immediate: true },
+);
+
+// 筛选词变化后写回地址栏；用防抖后的 tableFilterRef，避免输入过程中频繁 replace
+watch(tableFilterRef, syncFiltersToRoute);
+
+/**
+ * 清 flush 的 replace 在途时可能被取消：vue-router 的 push 先登记目标、再判断是否重复导航，
+ * 所以搜索刚触发就再按一次回车（同关键词 → 重复导航）会把正在进行的清理取消掉，flush 留在地址栏，
+ * 之后同关键词的强制搜索全成了重复导航。重复导航不触发上面的 watch，在这里补清一次。
+ */
+onScopeDispose(
+  router.afterEach((_to, _from, failure) => {
+    if (isFlushQuery(route.query.flush) && isNavigationFailure(failure, NavigationFailureType.duplicated)) {
+      removeFlushFromRoute();
+    }
+  }),
 );
 
 /** 已失效的快照不能继续留在地址里，否则每次刷新都会重复一次「加载失败」 */
@@ -929,11 +1066,15 @@ const sizeGroupColors = computed(() => {
     }
   }
 
-  // 按 size 升序编号（仅在 count > 1 时才画出色条）
+  // 按 size 升序编号，且只有 count > 1 的分组才画出色条；色条下标只在这些「画得出来」的分组之间递增，
+  // 这样筛选后相邻的两个分组一定不同色（ #1790 ）。
+  // 旧实现用全部分组的 index 取模：筛掉 count=1 的分组后，原本相隔 >=8 个分组的两组可能相邻并撞色，
+  // 看起来像「同大小」，反而失去区分作用。
+  let colorIndex = 0;
   [...groups.entries()]
     .sort(([, a], [, b]) => a.size - b.size)
-    .forEach(([key, { count }], index) => {
-      if (count > 1) colors.set(key, sizeGroupPalette[index % sizeGroupPalette.length]!);
+    .forEach(([key, { count }]) => {
+      if (count > 1) colors.set(key, sizeGroupPalette[colorIndex++ % sizeGroupPalette.length]!);
     });
 
   return colors;
@@ -1413,7 +1554,7 @@ function singleItemArray(item: ISearchResultTorrent): ISearchResultTorrent[] {
   </a-card>
 
   <SearchStatusDialog v-model="showSearchStatusDialog" />
-  <SaveSnapshotDialog v-model="showSaveSnapshotDialog" />
+  <SaveSnapshotDialog v-model="showSaveSnapshotDialog" :filter="tableWaitFilterRef" />
   <KeepUploadDialog
     v-if="showReverseKeepUploadDialog && crossSeedBase"
     v-model="showReverseKeepUploadDialog"
