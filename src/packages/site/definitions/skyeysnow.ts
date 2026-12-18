@@ -36,7 +36,7 @@ export const siteMetadata: ISiteMetadata = {
         { name: "字幕:BDMV用字幕", value: "16_19" },
         { name: "字幕:BD用简易字幕", value: "16_130" },
         { name: "字幕:BD用链接字幕", value: "16_20" },
-        // { name: "字幕:新字幕区", value: "119" },  不支持新字幕区（因为不是 torrent list）
+        // 不支持「字幕:新字幕区」：该分类不是 torrent list
         { name: "音乐:Lossless", value: "15_18" },
         { name: "音乐:Lossy", value: "15_17" },
         { name: "音乐:cd付mv", value: "15_59_47" },

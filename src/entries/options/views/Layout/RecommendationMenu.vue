@@ -3,6 +3,7 @@ import { computed, onUnmounted, ref, shallowRef, triggerRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { FireOutlined, ReloadOutlined, StarFilled } from "@ant-design/icons-vue";
 import type { ISocialRecommendationItem, TSocialRecommendationCategory } from "@ptd/social";
+import { getSocialRecommendationItemKey } from "@ptd/social/utils.ts";
 
 import { sendMessage } from "@/messages.ts";
 import { EMPTY_PLACEHOLDER_IMAGE } from "@/options/plugins/antd.ts";
@@ -98,10 +99,6 @@ function hasIncompleteRecommendations() {
   );
 }
 
-function getRecommendationItemKey(item: ISocialRecommendationItem) {
-  return `${item.category}:${item.site}:${item.id}`;
-}
-
 // P2-6：富化结果按 `category:site:id` 缓存去重后批量写入。
 // 原来每收到一个富化结果就 `map()` 整个数组（数十次整数组复制 + 数十次面板重渲染），
 // 现在改为「key → 数组下标」索引 + 100ms 合并写入，一次 flush 只做一遍就地赋值。
@@ -112,7 +109,7 @@ let flushEnrichedTimer: ReturnType<typeof setTimeout> | undefined;
 function rebuildRecommendationItemIndex() {
   recommendationItemIndex.clear();
   recommendationItems.value.forEach((item, index) => {
-    recommendationItemIndex.set(getRecommendationItemKey(item), index);
+    recommendationItemIndex.set(getSocialRecommendationItemKey(item), index);
   });
 }
 
@@ -147,7 +144,7 @@ function scheduleEnrichedRecommendationItemsFlush() {
 
 function updateRecommendationItem(enrichedItem: ISocialRecommendationItem) {
   // 同一 key 的多次富化结果只保留最后一次
-  pendingEnrichedItems.set(getRecommendationItemKey(enrichedItem), enrichedItem);
+  pendingEnrichedItems.set(getSocialRecommendationItemKey(enrichedItem), enrichedItem);
   scheduleEnrichedRecommendationItemsFlush();
 }
 

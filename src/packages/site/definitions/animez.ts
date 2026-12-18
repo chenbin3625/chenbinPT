@@ -5,6 +5,7 @@ import urlJoin from "url-join";
 import { type IElementQuery, ISearchInput, ISiteMetadata, ITorrent, ITorrentTag, IUserInfo } from "../types";
 import AvistazNetwork, { SchemaMetadata, IAvzNetRawTorrent } from "../schemas/AvistazNetwork.ts";
 import { definedFilters } from "../utils/filter.ts";
+import { getElementText as getText } from "../utils/html.ts";
 
 const profileRootSelector = "main > div > div > div:first-child";
 const profileHeaderSelector = `${profileRootSelector} > div > div > div > div`;
@@ -14,14 +15,6 @@ function parseAnimeZNumber(value: string): number {
     return Infinity;
   }
   return definedFilters.parseNumber(value);
-}
-
-function normalizeText(value: string): string {
-  return value.replace(/\s+/g, " ").trim();
-}
-
-function getText(element?: Element | null): string {
-  return element ? normalizeText((element as HTMLElement).innerText ?? element.textContent ?? "") : "";
 }
 
 function getAnimeZDatagridValue(document: Document, label: string): string {

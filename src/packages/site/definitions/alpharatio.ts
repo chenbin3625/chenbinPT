@@ -105,7 +105,6 @@ export const siteMetadata: ISiteMetadata = {
       uploaded: "80GB",
       seedingBonus: 60000,
       // 普通用户无法查看 H&R 信息
-      // hnrUnsatisfied: 0,
       privilege: "Mortal privileges plus can invite users, upload torrents, and submit requests.",
     },
     {
@@ -114,7 +113,6 @@ export const siteMetadata: ISiteMetadata = {
       interval: "P8W",
       uploaded: "260GB",
       seedingBonus: 120000,
-      // hnrUnsatisfied: 0,
       privilege: "Philosopher privileges plus can use bookmarks and view top ten user/torrent stats.",
     },
     {
@@ -123,7 +121,6 @@ export const siteMetadata: ISiteMetadata = {
       interval: "P12W",
       uploaded: "600GB",
       seedingBonus: 360000,
-      // hnrUnsatisfied: 0,
       privilege: "Gladiator privileges plus can create polls in the forum.",
     },
     {
@@ -132,7 +129,6 @@ export const siteMetadata: ISiteMetadata = {
       interval: "P18W",
       uploaded: "1.6TB",
       seedingBonus: 720000,
-      // hnrUnsatisfied: 0,
       privilege: "Giant privileges.",
     },
     {
@@ -141,7 +137,6 @@ export const siteMetadata: ISiteMetadata = {
       interval: "P26W",
       uploaded: "3.2TB",
       seedingBonus: 1440000,
-      // hnrUnsatisfied: 0,
       privilege: "Centaur privileges plus access to the Invite Forum.",
     },
     {
@@ -150,7 +145,6 @@ export const siteMetadata: ISiteMetadata = {
       interval: "P38W",
       uploaded: "6TB",
       seedingBonus: 1920000,
-      // hnrUnsatisfied: 0,
       privilege: "Sphinx privileges.",
     },
     {
@@ -159,7 +153,6 @@ export const siteMetadata: ISiteMetadata = {
       interval: "P60W",
       uploaded: "12TB",
       seedingBonus: 2400000,
-      // hnrUnsatisfied: 0,
       privilege: "Harpy privileges plus exemption from hit and runs and can see other users' active torrents.",
     },
     {
@@ -168,7 +161,6 @@ export const siteMetadata: ISiteMetadata = {
       interval: "P60W",
       uploaded: "12TB",
       seedingBonus: 2000000,
-      // hnrUnsatisfied: 0,
       donation: 50,
       // E1-B5：原 privilege 与 id8 Satyr 逐字相同（都写 "Harpy privileges plus…"），是复制上一级文案的产物，
       // 等级面板会展示错误的权限继承关系。站点规则页的真实文案无法离线确认，按「拿不到就省略」处理。
@@ -179,7 +171,6 @@ export const siteMetadata: ISiteMetadata = {
       interval: "P90W",
       uploaded: "18TB",
       seedingBonus: 4800000,
-      // hnrUnsatisfied: 0,
       // E1-B5：id10 Cyclops 的上一级是 Adonis，原 privilege 却复制了 Satyr 的文案（同 id11 Chimera），
       // 真实文案无法离线确认，省略 privilege 而不是保留错误继承关系。
     },
@@ -189,7 +180,6 @@ export const siteMetadata: ISiteMetadata = {
       interval: "P90W",
       uploaded: "18TB",
       seedingBonus: 4000000,
-      // hnrUnsatisfied: 0,
       donation: 200,
     },
     {
@@ -206,7 +196,6 @@ export const siteMetadata: ISiteMetadata = {
       interval: "P120W",
       uploaded: "10TB",
       seedingBonus: 6200000,
-      // hnrUnsatisfied: 0,
       donation: 400,
       privilege: "Same as Deity privileges.",
     },

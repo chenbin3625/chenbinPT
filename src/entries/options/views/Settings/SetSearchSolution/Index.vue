@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, computed, h, onMounted } from "vue";
-import { useI18n } from "vue-i18n";
 import { cloneDeep, omit } from "es-toolkit";
 import { saveAs } from "@/options/utils/saveAs.ts";
 import { nanoid } from "nanoid";
@@ -29,6 +28,7 @@ import {
   useMainTableSticky,
 } from "@/options/views/Overview/utils/antdTable.ts";
 import { useStoreHydrating } from "@/options/composables/useStoreHydrating.ts";
+import { useI18nWithFallback } from "@/options/composables/useI18nWithFallback.ts";
 import type { ISearchSolutionMetadata, TSolutionKey } from "@/shared/types.ts";
 
 import EditDialog from "./EditDialog.vue";
@@ -40,7 +40,7 @@ import NavButton from "@/options/components/NavButton.vue";
 // 页面级表格表头吸顶（滚动容器是 #ptd-main，见 useMainTableSticky 的说明）
 const mainTableSticky = useMainTableSticky();
 
-const { t, te } = useI18n();
+const { t, tWithFallback } = useI18nWithFallback();
 const configStore = useConfigStore();
 const runtimeStore = useRuntimeStore();
 const metadataStore = useMetadataStore();
@@ -197,11 +197,6 @@ function addSearchSolution() {
 function editSearchSolution(toEditSolutionId: TSolutionKey) {
   solutionId.value = toEditSolutionId;
   showEditDialog.value = true;
-}
-
-/** 新增文案尚未进入语言包时回退英文（keys 见 fix report 的「需 G/F1 跟进」） */
-function tWithFallback(key: string, fallback: string, args?: Record<string, unknown>): string {
-  return te(key) ? t(key, args as any) : fallback;
 }
 
 type IExportedSearchSolution = Omit<ISearchSolutionMetadata, "id" | "enabled" | "createdAt" | "isDefault" | "sort">;

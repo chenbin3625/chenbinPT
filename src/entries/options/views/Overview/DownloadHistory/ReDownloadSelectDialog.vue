@@ -8,6 +8,7 @@ import { sendMessage } from "@/messages.ts";
 import { useResetableRef } from "@/options/directives/useResetableRef.ts";
 import { useRuntimeStore } from "@/options/stores/runtime.ts";
 import type { ITorrentDownloadMetadata } from "@/shared/types.ts";
+import { summarizeTorrentDownloadResults } from "@/options/views/Overview/utils/downloadResultSummary.ts";
 
 import SentToDownloaderDialog from "@/options/components/SentToDownloaderDialog/Index.vue";
 
@@ -82,31 +83,10 @@ function reDownload(reDownloadType: TReDownloadType) {
       // OPTIONSOVERVIEW-3：downloadTorrent 失败时不 reject，而是把 {downloadStatus:'failed', errorMessage}
       // 写进返回值；原先 `Promise.all(...).finally` 既不检查返回值也没有 catch —— 失败时照样关闭弹窗，
       // 用户看不到任何原因，消息通道 reject 时还会变成 unhandled rejection。
-      let failedCount = 0;
-      let pendingCount = 0;
-      let firstError = "";
       // DOWNLOADER-8：推送成功但下载器降级（部分设置未生效）时，结果里是 warningMessage 而不是 errorMessage，
       // 既不能算失败，也不能当没发生 —— 单独计数并在汇总里透出。
-      let warningCount = 0;
-      let firstWarning = "";
-      for (const result of results) {
-        if (result.status === "rejected") {
-          failedCount++;
-          firstError ||= String(result.reason);
-        } else if (result.value?.downloadStatus === "failed") {
-          failedCount++;
-          firstError ||= result.value.errorMessage ?? "";
-        } else if (result.value?.downloadStatus === "pending") {
-          pendingCount++;
-          if (result.value.warningMessage) {
-            warningCount++;
-            firstWarning ||= result.value.warningMessage;
-          }
-        } else if (result.value?.warningMessage) {
-          warningCount++;
-          firstWarning ||= result.value.warningMessage;
-        }
-      }
+      const { failedCount, pendingCount, warningCount, firstError, firstWarning } =
+        summarizeTorrentDownloadResults(results);
 
       submitDownloadFinish(reDownloadType);
 

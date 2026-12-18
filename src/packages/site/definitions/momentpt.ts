@@ -6,65 +6,8 @@
  * @PTMDefinitions https://github.com/JustLookAtNow/pt_mate/blob/master/assets/sites/momentpt.json
  */
 import { type ISiteMetadata } from "../types";
-// import { CategoryInclbookmarked, CategoryIncldead, CategorySpstate, SchemaMetadata } from "../schemas/NexusPHP";
-
-/**
- * REVIEW-FINDINGS site-defs #6：与 kunlun（已死亡站点）解耦。原先直接
- * `import { userInfoWithInvitesInUserDetailsPage } from "./kunlun"`，把活站配置绑在死站文件上
- * （kunlun 被清理时本文件在 import 阶段即失败），且该对象是模块级共享可变对象。
- * 这里内联一份等价定义（基于 NexusPHP SchemaMetadata，只在 userdetails 页追加 invites 字段），
- * 与 52pt / yinguskg 的处理方式一致；选择器逐字取自 kunlun 原导出，未做猜测。
- */
-/*
-const userInfoWithInvitesInUserDetailsPage = {
-  ...SchemaMetadata.userInfo,
-  selectors: {
-    ...SchemaMetadata.userInfo.selectors!,
-    invites: {
-      selector: [
-        "td.rowhead:contains('邀请') + td",
-        "td.rowhead:contains('Invites') + td",
-        "td.rowhead:contains('Available') + td",
-        "td:contains('邀请')",
-        "td:contains('邀請')",
-        "td:contains('Invites')",
-        "td:contains('Available')",
-      ],
-      filters: [
-        (query: string) => {
-          if (!query?.trim()) return 0;
-          try {
-            // 匹配 "Available: 5" 格式
-            const availableMatch = query.match(/Available:\s*(\d+)/i);
-            if (availableMatch) return parseInt(availableMatch[1], 10) || 0;
-
-            // 匹配纯数字
-            const num = parseInt(query.match(/\d+/)?.[0] || "0", 10);
-            return Number.isNaN(num) ? 0 : num;
-          } catch {
-            return 0;
-          }
-        },
-      ],
-    },
-  },
-  process: [
-    ...SchemaMetadata.userInfo.process!.map((item) => {
-      // 在用户详情页面添加 invites 字段
-      if (item.requestConfig.url === "/userdetails.php") {
-        return {
-          ...item,
-          fields: [...(item.fields || []), "invites"],
-        };
-      }
-      return item;
-    }),
-  ],
-};
-*/
 
 export const siteMetadata: ISiteMetadata = {
-  // ...SchemaMetadata,
   version: 1,
 
   id: "momentpt",
@@ -83,43 +26,6 @@ export const siteMetadata: ISiteMetadata = {
 
   // dead at 2026.10.29 from savept.icu
   isDead: true,
-
-  /**
-  category: [
-    {
-      name: "搜索入口",
-      key: "#url",
-      options: [{ name: "种子区", value: "/torrents.php" }],
-    },
-    {
-      name: "分类",
-      key: "cat",
-      options: [
-        { name: "写真", value: 401 },
-        { name: "人像", value: 402 },
-        { name: "风光", value: 403 },
-        { name: "纪实", value: 404 },
-        { name: "人文", value: 405 },
-        { name: "动物", value: 411 },
-        { name: "美食", value: 412 },
-        { name: "超现实", value: 413 },
-        { name: "儿童", value: 414 },
-        { name: "静物", value: 415 },
-        { name: "杂志", value: 416 },
-      ],
-      cross: { mode: "append", key: "cat" },
-    },
-    CategoryIncldead,
-    CategorySpstate,
-    CategoryInclbookmarked,
-  ],
-
-  searchEntry: {
-    area_normal: { name: "种子区", requestConfig: { url: "/torrents.php" } },
-  },
-
-  userInfo: userInfoWithInvitesInUserDetailsPage,
-   */
 
   levelRequirements: [
     {

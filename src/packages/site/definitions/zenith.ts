@@ -12,7 +12,7 @@
  */
 import { NoUserInputError, type IAdvancedSearchRequestConfig, type ISiteMetadata } from "../types";
 import Unit3D, { SchemaMetadata } from "../schemas/Unit3D.ts";
-import { buildCategoryOptionsFromDict } from "../utils.ts";
+import { buildCategoryOptionsFromDict, getFirstNestedValue } from "../utils.ts";
 import { set } from "es-toolkit/compat";
 import type { AxiosRequestConfig, AxiosResponse } from "axios";
 
@@ -99,14 +99,14 @@ export const siteMetadata: ISiteMetadata = {
       },
       url: {
         selector: ":self",
-        filters: [(row: object) => `/torrents/${getApiValue(row, ["id", "attributes.id"])}`],
+        filters: [(row: object) => `/torrents/${getFirstNestedValue(row, ["id", "attributes.id"])}`],
       },
       link: {
         selector: ["download_link", "attributes.download_link"],
       },
       category: {
         selector: ":self",
-        filters: [(row: object) => getApiValue(row, ["category.name", "attributes.category.name"], "Other")],
+        filters: [(row: object) => getFirstNestedValue(row, ["category.name", "attributes.category.name"], "Other")],
       },
       size: { selector: ["size", "attributes.size"] },
       time: { selector: ["created_at", "attributes.created_at", "bumped_at", "attributes.bumped_at"] },
@@ -184,27 +184,6 @@ export const siteMetadata: ISiteMetadata = {
     },
   ],
 };
-
-function getApiValue(row: object, paths: string[], fallback: unknown = ""): unknown {
-  for (const p of paths) {
-    const value = getRowValue(row, p);
-    if (value !== undefined && value !== null && typeof value !== "object") {
-      return value;
-    }
-  }
-  return fallback;
-}
-
-function getRowValue(row: object, path: string): unknown {
-  let current: unknown = row;
-  for (const key of path.split(".")) {
-    if (current === null || typeof current !== "object") {
-      return undefined;
-    }
-    current = (current as Record<string, unknown>)[key];
-  }
-  return current;
-}
 
 export default class Zenith extends Unit3D {
   public override async request<T>(

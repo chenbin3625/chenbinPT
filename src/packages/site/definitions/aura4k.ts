@@ -1,16 +1,6 @@
 import type { ISiteMetadata } from "../types";
-// import { CategoryFree, SchemaMetadata } from "../schemas/Unit3D.ts";
-// import { buildCategoryOptionsFromDict } from "../utils.ts";
-
-/**
-const categoryMap: Record<number, string> = {
-  1: "Movies",
-  2: "TV",
-};
-*/
 
 export const siteMetadata: ISiteMetadata = {
-  // ...SchemaMetadata,
   id: "aura4k",
   version: 1,
   name: "Aura4k",
@@ -25,51 +15,6 @@ export const siteMetadata: ISiteMetadata = {
 
   // refs: https://github.com/Jackett/Jackett/issues/16457#issuecomment-5343952272
   isDead: true,
-
-  /**
-  category: [
-    {
-      name: "类别",
-      key: "categoryIds",
-      options: buildCategoryOptionsFromDict(categoryMap),
-      cross: { mode: "brackets" },
-    },
-    CategoryFree,
-  ],
-
-  search: {
-    ...SchemaMetadata.search,
-    selectors: {
-      ...SchemaMetadata.search!.selectors,
-      category: {
-        selector: ":self",
-        data: "categoryId",
-        filters: [(query: string) => categoryMap[Number(query)]],
-      },
-    },
-  },
-
-  userInfo: {
-    ...SchemaMetadata.userInfo!,
-    selectors: {
-      ...SchemaMetadata.userInfo!.selectors!,
-      levelName: {
-        selector: [
-          ".wow-badges .wow-badge:first-child",
-          ...(SchemaMetadata.userInfo!.selectors!.levelName?.selector ?? []),
-        ],
-        elementProcess: (el: Element) => el.getAttribute("title") || el.textContent?.replace(/\s+/g, " ").trim(),
-      },
-      bonusPerHour: {
-        selector: [
-          "main aside section > div:nth-child(2) > div:nth-child(4) > div",
-          ...(SchemaMetadata.userInfo!.selectors!.bonusPerHour?.selector ?? []),
-        ],
-        filters: [{ name: "parseNumber" }],
-      },
-    },
-  },
-   */
 
   levelRequirements: [
     {

@@ -46,7 +46,6 @@ export const SchemaMetadata: TSchemaMetadata<TMetadataKeys> = {
       url: { selector: ["a[href*='torrents.php?id=']"], attr: "href" },
       link: { selector: ["a[href*='torrents.php?action=download']"], attr: "href" },
       time: { selector: ["span.time[title]"], attr: "title", filters: [{ name: "parseTime" }] },
-      // category: {},
       status: {
         selector: ["a[href*='torrents.php?action=download'] span"],
         text: ETorrentStatus.unknown,

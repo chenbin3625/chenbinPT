@@ -7,6 +7,7 @@ import { socialPageParserMatchesMap, type ISocialSitePageInformation } from "@pt
 import { sendMessage } from "@/messages.ts";
 import { useConfigStore } from "@/options/stores/config.ts";
 import { usePtdData, usePtdDataReady } from "../injectionKeys.ts";
+import { getCurrentPageUrlForMatch, testUrlPattern } from "../pagePatterns.ts";
 
 interface IMediaBadgeHit {
   serverName: string;
@@ -27,22 +28,6 @@ const expanded = ref<boolean>(false);
 const dismissed = ref<boolean>(false);
 let unmounted = false;
 
-function getPageUrlForMatch(): string {
-  try {
-    return `${window.location.origin}${window.location.pathname}`;
-  } catch {
-    return window.location.href;
-  }
-}
-
-function testPattern(pattern: unknown, url: string): boolean {
-  try {
-    return new RegExp(pattern as string | RegExp, "i").test(url);
-  } catch {
-    return false;
-  }
-}
-
 async function checkMediaLibrary() {
   if (!ptdData.socialSite) return;
   if (dataReady) {
@@ -56,10 +41,10 @@ async function checkMediaLibrary() {
   const parserMatches = socialPageParserMatchesMap[ptdData.socialSite];
   if (!parserMatches) return;
 
-  const pageUrl = getPageUrlForMatch();
+  const pageUrl = getCurrentPageUrlForMatch();
   let parsed: ISocialSitePageInformation | null = null;
   for (const [pattern, parser] of parserMatches) {
-    if (!testPattern(pattern, pageUrl)) continue;
+    if (!testUrlPattern(pattern, pageUrl)) continue;
     try {
       const result = await parser(document.cloneNode(true) as Document);
       if (result && !Array.isArray(result)) {

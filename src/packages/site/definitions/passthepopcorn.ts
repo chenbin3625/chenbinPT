@@ -148,14 +148,6 @@ export const siteMetadata: ISiteMetadata = {
         { value: "4", name: "Any X-Leech" },
       ],
     },
-    /* {
-      name: "Grouping",
-      key: "grouping",
-      options: [
-        { value: "1", name: "Yes" },
-        { value: "0", name: "No"},
-      ],
-    }, */
   ],
 
   search: {
@@ -178,7 +170,7 @@ export const siteMetadata: ISiteMetadata = {
       {
         requestConfig: {
           url: "/user.php",
-          params: {/* id: flushUserInfo.id */},
+          params: {},
           responseType: "document",
         },
         assertion: { id: "params.id" },

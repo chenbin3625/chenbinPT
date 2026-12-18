@@ -19,6 +19,7 @@ import SentToDownloaderDialog from "@/options/components/SentToDownloaderDialog/
 import TorrentFavoriteDialog from "@/options/components/TorrentFavoriteDialog.vue";
 import KeepUploadDialog from "./KeepUploadDialog.vue";
 import { mapWithConcurrency } from "./utils/concurrency.ts";
+import { summarizeTorrentDownloadResults } from "@/options/views/Overview/utils/downloadResultSummary.ts";
 
 /** 批量请求的并发上限：避免一次性打满消息通道，也避免串行等待过久 */
 const BATCH_CONCURRENCY = 4;
@@ -127,24 +128,7 @@ async function localDlTorrentDownloadLink() {
 
     // OPTIONSOVERVIEW-3：downloadTorrent 失败时不会 reject，而是返回 { downloadStatus: "failed", errorMessage }，
     // 旧写法完全不看 allSettled 结果，批量本地下载失败时静默无声。按 ReDownloadSelectDialog 的写法统计失败。
-    let failedCount = 0;
-    let firstError = "";
-    // DOWNLOADER-8：downloadTorrent 结果里 warningMessage 表示「推送成功但部分设置未生效」，
-    // 它与失败并列、不能计入失败数，但也必须让用户看到，否则「设置已生效」是错误预期。
-    let warningCount = 0;
-    let firstWarning = "";
-    for (const result of results) {
-      if (result.status === "rejected") {
-        failedCount++;
-        firstError ||= String(result.reason);
-      } else if (result.value?.downloadStatus === "failed") {
-        failedCount++;
-        firstError ||= result.value.errorMessage ?? "";
-      } else if (result.value?.warningMessage) {
-        warningCount++;
-        firstWarning ||= result.value.warningMessage;
-      }
-    }
+    const { failedCount, warningCount, firstError, firstWarning } = summarizeTorrentDownloadResults(results);
 
     // 只在有失败时提示：逐行批量下载成功时也弹提示会淹没有效信息
     if (failedCount > 0) {

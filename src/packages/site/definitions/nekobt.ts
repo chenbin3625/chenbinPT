@@ -94,8 +94,6 @@ export const siteMetadata: ISiteMetadata = {
       size: { selector: "filesize" },
       category: {
         text: "Anime",
-        // not currently used
-        // selector: "category"
       },
       url: { selector: "id", filters: [{ name: "prepend", args: ["/torrents/"] }] },
       link: { selector: "magnet" },

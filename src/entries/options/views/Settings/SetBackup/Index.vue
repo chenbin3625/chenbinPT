@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
-import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import {
   CloudUploadOutlined,
@@ -28,6 +27,7 @@ import {
   useMainTableSticky,
 } from "@/options/views/Overview/utils/antdTable.ts";
 import { useStoreHydrating } from "@/options/composables/useStoreHydrating.ts";
+import { useI18nWithFallback } from "@/options/composables/useI18nWithFallback.ts";
 import { BackupFields, type IBackupServerMetadata, type TBackupFields, type TBackupServerKey } from "@/shared/types.ts";
 import { resolveColor } from "@/shared/colors.ts";
 import { sendMessage } from "@/messages.ts";
@@ -45,7 +45,7 @@ import { getBackupFailureReason, needsBackupEncryptionKeyHint } from "./utils.ts
 // 页面级表格表头吸顶（滚动容器是 #ptd-main，见 useMainTableSticky 的说明）
 const mainTableSticky = useMainTableSticky();
 
-const { t, te } = useI18n();
+const { t, tWithFallback } = useI18nWithFallback();
 const router = useRouter();
 const runtimeStore = useRuntimeStore();
 const metadataStore = useMetadataStore();
@@ -56,11 +56,6 @@ const isStoreHydrating = useStoreHydrating(metadataStore);
 
 /** F2-N4：稳定的 `restoreMetadata` 引用，避免父组件每次重渲染都生成新对象、把恢复对话框重置回第一步 */
 const LOCAL_RESTORE_METADATA = { type: "file" } as const;
-
-/** 新增文案尚未进入语言包时回退英文（keys 见 fix report 的「需 G/F1 跟进」） */
-function tWithFallback(key: string, fallback: string, args?: Record<string, unknown>): string {
-  return te(key) ? t(key, args as any) : fallback;
-}
 
 const showAddDialog = ref<boolean>(false);
 const showLocalExportConfirmDialog = ref<boolean>(false);

@@ -1,8 +1,10 @@
 import { computed, ref, type ComputedRef } from "vue";
 import { useI18n } from "vue-i18n";
+import { filesize } from "filesize";
 
 import { sendMessage } from "@/messages.ts";
 import { useRuntimeStore } from "@/options/stores/runtime.ts";
+import { formatDate } from "@/options/utils.ts";
 import type { IUpdateReleaseAsset, IUpdateReleaseInfo } from "@/shared/updateCheck.ts";
 
 /**
@@ -16,6 +18,21 @@ export function useUpdateActions(latest: ComputedRef<IUpdateReleaseInfo | undefi
   const downloadingUrl = ref<string>("");
   const openingExtensions = ref(false);
   const isFirefox = computed(() => typeof __BROWSER__ !== "undefined" && __BROWSER__ === "firefox");
+  const publishedAtLabel = computed(() => {
+    const publishedAt = latest.value?.publishedAt;
+    if (!publishedAt) return "";
+    const timestamp = Date.parse(publishedAt);
+    return Number.isFinite(timestamp) ? formatDate(timestamp) : publishedAt;
+  });
+  const primaryAssetSizeLabel = computed(() => {
+    const size = latest.value?.asset?.size;
+    return typeof size === "number" && Number.isFinite(size) ? String(filesize(size)) : "";
+  });
+  const otherAssets = computed<IUpdateReleaseAsset[]>(() => {
+    const all = latest.value?.allAssets ?? [];
+    const primaryUrl = latest.value?.asset?.url;
+    return all.filter((asset) => asset.url !== primaryUrl);
+  });
 
   async function triggerDownload(asset?: IUpdateReleaseAsset) {
     if (!asset?.url || downloadingUrl.value) return;
@@ -89,6 +106,9 @@ export function useUpdateActions(latest: ComputedRef<IUpdateReleaseInfo | undefi
     downloadingUrl,
     openingExtensions,
     isFirefox,
+    publishedAtLabel,
+    primaryAssetSizeLabel,
+    otherAssets,
     triggerDownload,
     copyChecksum,
     handleOpenExtensionsPage,

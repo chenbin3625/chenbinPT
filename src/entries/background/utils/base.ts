@@ -9,6 +9,7 @@ import {
   setValueByPath,
   type TStoragePath,
 } from "@/shared/storagePath.ts";
+import { getSessionStorageArea, readStoredSiteDownloadAt, writeStoredSiteDownloadAt } from "@/shared/siteDownloadAt.ts";
 
 export { getValueByPath } from "@/shared/storagePath.ts";
 
@@ -59,7 +60,6 @@ type DownloadTrackingRecord = {
 };
 
 const DOWNLOAD_TRACKING_KEY = "ptd_downloadTracking";
-const SITE_DOWNLOAD_INTERVAL_KEY = "ptd_siteDownloadAt";
 const downloadTracking = new Map<number, DownloadTrackingRecord>();
 const siteDownloadAt = new Map<string, number>();
 let downloadTrackingLoaded: Promise<void> | null = null;
@@ -71,10 +71,6 @@ function enqueueDownloadTracking<T>(task: () => Promise<T>): Promise<T> {
   const next = downloadTrackingChain.then(task, task);
   downloadTrackingChain = next.catch(() => undefined);
   return next;
-}
-
-function getSessionStorageArea(): chrome.storage.StorageArea | undefined {
-  return globalThis.chrome?.storage?.session;
 }
 
 async function loadDownloadTracking(): Promise<void> {
@@ -192,10 +188,8 @@ async function loadSiteDownloadAt(): Promise<void> {
   }
   siteDownloadAtLoaded = (async () => {
     try {
-      const stored = await getSessionStorageArea()?.get(SITE_DOWNLOAD_INTERVAL_KEY);
-      const table = stored?.[SITE_DOWNLOAD_INTERVAL_KEY] as Record<string, unknown> | undefined;
-      for (const [site, at] of Object.entries(table ?? {})) {
-        if (typeof at === "number" && Number.isFinite(at) && !siteDownloadAt.has(site)) {
+      for (const [site, at] of await readStoredSiteDownloadAt()) {
+        if (!siteDownloadAt.has(site)) {
           siteDownloadAt.set(site, at);
         }
       }
@@ -209,9 +203,7 @@ async function loadSiteDownloadAt(): Promise<void> {
 async function persistSiteDownloadAt(): Promise<void> {
   const next = siteDownloadPersistence.then(async () => {
     try {
-      await getSessionStorageArea()?.set({
-        [SITE_DOWNLOAD_INTERVAL_KEY]: Object.fromEntries(siteDownloadAt.entries()),
-      });
+      await writeStoredSiteDownloadAt(getSessionStorageArea(), siteDownloadAt);
     } catch (error) {
       logBackgroundError("Failed to persist site download interval state", error);
     }

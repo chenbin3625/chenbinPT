@@ -4,7 +4,6 @@
 import { type ISiteMetadata } from "../types";
 
 export const siteMetadata: ISiteMetadata = {
-  // ...SchemaMetadata,
   version: 1,
   id: "xauat6",
   name: "溪涧草堂PT",

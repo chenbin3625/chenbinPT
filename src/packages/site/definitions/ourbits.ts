@@ -208,7 +208,6 @@ export const siteMetadata: ISiteMetadata = {
               if (status === "进行中") {
                 return progress < 100 ? ETorrentStatus.downloading : ETorrentStatus.seeding;
               } else {
-                // if (status === '未开始')
                 return progress < 100 ? ETorrentStatus.inactive : ETorrentStatus.completed;
               }
             }
@@ -225,7 +224,6 @@ export const siteMetadata: ISiteMetadata = {
         { selector: ".tag.tag-zz", name: "中字", color: "indigo" },
         { selector: ".tag.tag-yq", name: "应求", color: "purple" },
         { selector: ".tag.tag-jz", name: "禁转", color: "red" }, // Excl.
-        // { selector: ".tag.tag-bd", name: "蓝光" }, // 不明，这个标签已经不做使用
         { selector: ".tag.tag-db", name: "杜比视界", color: "black" },
         { selector: ".tag.tag-hdr10", name: "HDR10", color: "green" },
         { selector: ".tag.tag-hdr10p", name: "HDR10+", color: "green-darken-3" },

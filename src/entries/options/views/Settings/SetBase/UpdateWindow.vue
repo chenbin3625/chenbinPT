@@ -8,7 +8,6 @@ import {
   EyeOutlined,
   ReloadOutlined,
 } from "@ant-design/icons-vue";
-import { filesize } from "filesize";
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -23,7 +22,6 @@ import {
   UPDATE_CHECK_INTERVAL_OPTIONS,
   UPDATE_RELEASES_PAGE_URL,
   type IUpdateCheckState,
-  type IUpdateReleaseAsset,
 } from "@/shared/updateCheck.ts";
 
 import { useSetBaseConfigDraft } from "./configDraft.ts";
@@ -54,8 +52,17 @@ const currentDisplayVersion = computed(() => {
 });
 
 const latest = computed(() => state.value?.latest);
-const { downloadingUrl, openingExtensions, isFirefox, triggerDownload, copyChecksum, handleOpenExtensionsPage } =
-  useUpdateActions(latest);
+const {
+  downloadingUrl,
+  openingExtensions,
+  isFirefox,
+  publishedAtLabel,
+  primaryAssetSizeLabel,
+  otherAssets,
+  triggerDownload,
+  copyChecksum,
+  handleOpenExtensionsPage,
+} = useUpdateActions(latest);
 const hasUpdate = computed(() => state.value?.status === "update-available" && Boolean(latest.value));
 const ignoredVersion = computed(() => configStore.updateCheck?.ignoredVersion ?? "");
 const isIgnored = computed(() => {
@@ -85,24 +92,6 @@ const statusTagText = computed(() => {
 const lastCheckedText = computed(() => {
   const checkedAt = state.value?.checkedAt ?? 0;
   return checkedAt > 0 ? formatDate(checkedAt) : t("SetBase.update.neverChecked");
-});
-
-const publishedAtText = computed(() => {
-  const publishedAt = latest.value?.publishedAt;
-  if (!publishedAt) return "";
-  const timestamp = Date.parse(publishedAt);
-  return Number.isFinite(timestamp) ? formatDate(timestamp) : publishedAt;
-});
-
-const primaryAssetSizeLabel = computed(() => {
-  const size = latest.value?.asset?.size;
-  return typeof size === "number" && Number.isFinite(size) ? String(filesize(size)) : "";
-});
-
-const otherAssets = computed<IUpdateReleaseAsset[]>(() => {
-  const all = latest.value?.allAssets ?? [];
-  const primaryUrl = latest.value?.asset?.url;
-  return all.filter((asset) => asset.url !== primaryUrl);
 });
 
 const dataSourceLabel = computed(() => {
@@ -252,8 +241,8 @@ onMounted(() => {
                 {{ t("SetBase.update.latestVersion") }}: v{{ latest.version }}
               </a-typography-text>
               <a-tag v-if="primaryAssetSizeLabel">{{ primaryAssetSizeLabel }}</a-tag>
-              <span v-if="publishedAtText" class="ptd-meta-text">
-                {{ t("SetBase.update.publishedAt") }}: {{ publishedAtText }}
+              <span v-if="publishedAtLabel" class="ptd-meta-text">
+                {{ t("SetBase.update.publishedAt") }}: {{ publishedAtLabel }}
               </span>
               <span v-if="dataSourceLabel" class="ptd-meta-text">{{ dataSourceLabel }}</span>
             </a-space>

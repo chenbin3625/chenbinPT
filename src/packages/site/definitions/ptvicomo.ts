@@ -3,10 +3,8 @@
  * @PDSDefinitions https://github.com/mantou568/pre-dessert-sites/blob/main/site_config/sites/ptvicomo.json
  */
 import { type ISiteMetadata } from "../types";
-// import { CategoryInclbookmarked, CategoryIncldead, CategorySpstate, SchemaMetadata } from "../schemas/NexusPHP";
 
 export const siteMetadata: ISiteMetadata = {
-  //...SchemaMetadata,
   version: 1,
 
   id: "ptvicomo",
@@ -22,52 +20,6 @@ export const siteMetadata: ISiteMetadata = {
   collaborator: ["AllenPu"],
 
   urls: ["https://ptvicomo.net/"],
-
-  /*
-  userInfo: {
-    ...SchemaMetadata.userInfo,
-    selectors: {
-      ...SchemaMetadata.userInfo?.selectors,
-      levelName: {
-        selector: [
-          "td.rowhead:contains('等级') + td > b",
-          "td.rowhead:contains('Class') + td > b",
-          "td.rowhead:contains('等級') + td > b",
-        ],
-      },
-      bonus: {
-        selector: [
-          "td.rowhead:contains('象草') + td",
-          "td.rowhead:contains('Karma Points') + td",
-          "td.rowhead:contains('魔力值') + td",
-        ],
-        filters: [{ name: "parseNumber" }],
-      },
-    },
-  },
-   */
-
-  /*
-  category: [
-    {
-      name: "分类",
-      key: "cat",
-      options: [
-        { name: "电影", value: 401 },
-        { name: "电视剧", value: 402 },
-        { name: "综艺", value: 403 },
-        { name: "纪录片", value: 404 },
-        { name: "动画", value: 405 },
-        { name: "MV", value: 406 },
-        { name: "体育", value: 407 },
-      ],
-      cross: { mode: "append" },
-    },
-    CategoryIncldead,
-    CategorySpstate,
-    CategoryInclbookmarked,
-  ],
-    */
 
   levelRequirements: [
     {

@@ -28,6 +28,7 @@ import {
   isNetworkLikeError,
   ServerError,
 } from "../utils";
+import { getElementText as getText, normalizeText } from "../utils/html.ts";
 
 const enableAvistazUserInfoFetching = import.meta.env.VITE_ENABLE_AVISTAZ_USER_INFO_FETCHING === "true";
 
@@ -65,14 +66,6 @@ const commonListSelectors: TSchemaMetadataListSelectors = {
   comments: { text: "N/A" },
   category: { selector: "i[data-original-title]", attr: "data-original-title" },
 };
-
-function normalizeText(value: string): string {
-  return value.replace(/\s+/g, " ").trim();
-}
-
-function getText(element?: Element | null): string {
-  return element ? normalizeText((element as HTMLElement).innerText ?? element.textContent ?? "") : "";
-}
 
 function getOwnText(element?: Element | null): string {
   if (!element) return "";

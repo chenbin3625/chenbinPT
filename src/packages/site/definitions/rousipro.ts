@@ -142,7 +142,7 @@ export const siteMetadata: ISiteMetadata = {
       seeders: { selector: "seeders" },
       leechers: { selector: "leechers" },
       completed: { selector: "downloads" },
-      // comments: { text: "N/A" }, // 列表接口不返回评论数
+      // 列表接口不返回评论数
       category: { selector: "category_name" },
     },
   },

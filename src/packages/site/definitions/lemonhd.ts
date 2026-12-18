@@ -3,10 +3,8 @@
  * @PDSDefinitions https://github.com/mantou568/pre-dessert-sites/blob/main/site_config/sites/lemonhd_club.json
  */
 import type { ISiteMetadata } from "../types";
-//import { CategoryInclbookmarked, CategoryIncldead, CategorySpstate, SchemaMetadata } from "../schemas/NexusPHP";
 
 export const siteMetadata: ISiteMetadata = {
-  //...SchemaMetadata,
   version: 1,
 
   id: "lemonhd",
@@ -25,33 +23,6 @@ export const siteMetadata: ISiteMetadata = {
 
   // Dead at 2026-03-13, refs https://t.me/ilovelemonjuice/14888
   isDead: true,
-
-  /*
-  userInfo: {
-    ...SchemaMetadata.userInfo!,
-    selectors: {
-      ...SchemaMetadata.userInfo!.selectors!,
-      seeding: {
-        selector: ["img.arrowup"],
-        elementProcess: (element: HTMLElement) => {
-          return parseInt((element.nextSibling?.textContent ?? "0").trim());
-        },
-      },
-      seedingSize: {
-        selector: ["td.rowhead:contains('当前做种') + td"],
-        filters: [{ name: "parseSize" }],
-      },
-      bonusPerHour: {
-        selector: [
-          "div:contains('你当前每小时能获取'):first",
-          "div:contains('You are currently getting'):first",
-          "div:contains('你當前每小時能獲取'):first",
-        ],
-        filters: [{ name: "parseNumber" }],
-      },
-    },
-  },
-   */
 
   levelRequirements: [
     {

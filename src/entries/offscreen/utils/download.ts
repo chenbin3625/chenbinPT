@@ -39,6 +39,7 @@ import type {
 } from "@/shared/types.ts";
 
 import { getTorrentFavoriteKey } from "@/shared/types.ts";
+import { getSessionStorageArea, readStoredSiteDownloadAt, writeStoredSiteDownloadAt } from "@/shared/siteDownloadAt.ts";
 import { getTorrentFavoriteStatus } from "./torrentFavorite.ts";
 import { logger } from "./logger.ts";
 import { assertSenderMatchesSite, isTrustedExtensionContext } from "./sender.ts";
@@ -853,8 +854,6 @@ function buildDownloadHistory(downloadOption: IDownloadTorrentOption): ITorrentD
  * 这里把这张表写进 `chrome.storage.session`（随浏览器会话存活、不落盘），offscreen 重建后仍能读出。
  * 拿不到 session storage（旧版 Firefox / 单测环境）时退化为纯内存表，行为与修复前一致。
  */
-const SITE_DOWNLOAD_INTERVAL_KEY = "ptd_siteDownloadAt";
-
 /** 内存表：本 offscreen 生命周期内的权威值，避免每次下载都读一次 session storage */
 const lastSiteDownloadAt = new Map<string, number>();
 let siteDownloadAtLoaded: Promise<void> | null = null;
@@ -880,21 +879,14 @@ function getChromeApi(): typeof chrome | undefined {
   return (globalThis as { chrome?: typeof chrome }).chrome;
 }
 
-/** 安全访问 chrome.storage.session：环境未提供时返回 undefined */
-function getSessionStorageArea(): chrome.storage.StorageArea | undefined {
-  return getChromeApi()?.storage?.session;
-}
-
 async function loadSiteDownloadAt(): Promise<void> {
   if (siteDownloadAtLoaded) {
     return siteDownloadAtLoaded;
   }
   siteDownloadAtLoaded = (async () => {
     try {
-      const stored = await getSessionStorageArea()?.get(SITE_DOWNLOAD_INTERVAL_KEY);
-      const table = stored?.[SITE_DOWNLOAD_INTERVAL_KEY] as Record<string, unknown> | undefined;
-      for (const [site, at] of Object.entries(table ?? {})) {
-        if (typeof at === "number" && Number.isFinite(at) && !lastSiteDownloadAt.has(site)) {
+      for (const [site, at] of await readStoredSiteDownloadAt()) {
+        if (!lastSiteDownloadAt.has(site)) {
           lastSiteDownloadAt.set(site, at);
         }
       }
@@ -920,7 +912,7 @@ async function getLastSiteDownloadAt(site: string): Promise<number> {
 async function persistSiteDownloadAt(): Promise<void> {
   const next = siteDownloadPersistence.then(async () => {
     try {
-      await getSessionStorageArea()?.set({ [SITE_DOWNLOAD_INTERVAL_KEY]: Object.fromEntries(lastSiteDownloadAt) });
+      await writeStoredSiteDownloadAt(getSessionStorageArea(), lastSiteDownloadAt);
     } catch (e) {
       logger({
         msg: "Failed to persist site download interval timestamps",

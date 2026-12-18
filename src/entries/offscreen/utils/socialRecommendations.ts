@@ -1,6 +1,7 @@
 import axios from "axios";
 import PQueue from "p-queue";
 import { getSocialRecommendations } from "@ptd/social";
+import { getSocialRecommendationItemKey } from "@ptd/social/utils.ts";
 import type { ISocialRecommendationItem } from "@ptd/social";
 import { blobToDataUrl } from "~/helper.ts";
 
@@ -298,10 +299,6 @@ async function enrichRecommendation(
   };
 }
 
-function getRecommendationItemKey(item: ISocialRecommendationItem) {
-  return `${item.category}:${item.site}:${item.id}`;
-}
-
 function getVisibleRecommendationItemKeys(items: ISocialRecommendationItem[]) {
   const categoryCounts = new Map<ISocialRecommendationItem["category"], number>();
   const visibleItemKeys = new Set<string>();
@@ -311,7 +308,7 @@ function getVisibleRecommendationItemKeys(items: ISocialRecommendationItem[]) {
     categoryCounts.set(item.category, categoryCount + 1);
 
     if (categoryCount < VISIBLE_RECOMMENDATION_CATEGORY_LIMIT) {
-      visibleItemKeys.add(getRecommendationItemKey(item));
+      visibleItemKeys.add(getSocialRecommendationItemKey(item));
     }
   }
 
@@ -323,7 +320,7 @@ function shouldEnrichRecommendation(
   enrichment: TRecommendationEnrichmentMode,
   visibleItemKeys: Set<string>,
 ) {
-  return enrichment !== "visible" || visibleItemKeys.has(getRecommendationItemKey(item));
+  return enrichment !== "visible" || visibleItemKeys.has(getSocialRecommendationItemKey(item));
 }
 
 async function enrichRecommendations(
@@ -382,7 +379,7 @@ onMessage("getSocialRecommendationItem", async ({ data }) => {
   logger({
     msg: "getSocialRecommendationItem",
     data: {
-      item: getRecommendationItemKey(item),
+      item: getSocialRecommendationItemKey(item),
       enrichment,
     },
   });

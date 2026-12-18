@@ -54,6 +54,29 @@ export function buildCategoryOptionsFromDict(dict: Record<string | number, strin
   return Object.entries(dict).map(([key, value]) => ({ name: value, value: key }) as ISearchCategoryOptions);
 }
 
+/** 按点分路径读取嵌套对象字段；途中遇到非对象（null / 原始值）返回 undefined */
+function getNestedValue(row: object, path: string): unknown {
+  let current: unknown = row;
+  for (const key of path.split(".")) {
+    if (current === null || typeof current !== "object") {
+      return undefined;
+    }
+    current = (current as Record<string, unknown>)[key];
+  }
+  return current;
+}
+
+/** 依次按点分路径读取，返回第一个非空且非对象的标量值；都不满足时返回 fallback */
+export function getFirstNestedValue(row: object, paths: readonly string[], fallback: unknown = ""): unknown {
+  for (const path of paths) {
+    const value = getNestedValue(row, path);
+    if (value !== undefined && value !== null && typeof value !== "object") {
+      return value;
+    }
+  }
+  return fallback;
+}
+
 /**
  * 以固定并发上限执行异步任务，并按输入顺序返回结果。
  *

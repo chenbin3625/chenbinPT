@@ -1,17 +1,9 @@
 /**
  * @PTPPDefinitions https://github.com/chenbin3625/PT-Plugin-Plus/blob/dev/resource/sites/uhdbits.org/config.json
  */
-import type {
-  ISiteMetadata,
-  // ISearchInput,
-  // ITorrent,
-} from "../types";
-// import BittorrentSite from "../schemas/AbstractBittorrentSite";
-// import GazelleJSONAPI, { SchemaMetadata } from "../schemas/GazelleJSONAPI";
+import type { ISiteMetadata } from "../types";
 
 export const siteMetadata: ISiteMetadata = {
-  // ...SchemaMetadata,
-
   version: 1,
   id: "uhdbits",
   name: "UHDBits",
@@ -28,106 +20,6 @@ export const siteMetadata: ISiteMetadata = {
   // refs: https://t.me/Ptfxq/950
   isDead: true,
 
-  /*
-  category: [
-    {
-      name: "Category",
-      key: "filter_cat",
-      options: [
-        { value: 1, name: "Movie" },
-        { value: 2, name: "Music" },
-        { value: 3, name: "TV" },
-      ],
-      cross: { mode: "appendQuote" },
-    },
-  ],
-
-  search: {
-    keywordPath: "params.searchstr",
-    requestConfig: {
-      url: "/torrents.php",
-      params: { group_results: 0, searchsubmit: 1 }, // 取消分组
-      responseType: "document",
-    },
-    advanceKeywordParams: {
-      imdb: {
-        requestConfigTransformer: ({ requestConfig }) => {
-          if (requestConfig?.params?.searchstr) {
-            requestConfig.params.imdbid = requestConfig.params.searchstr.replace("tt", "");
-            delete requestConfig.params.searchstr;
-          }
-
-          return requestConfig!;
-        },
-      },
-    },
-    selectors: {
-      rows: { selector: "table.torrent_table:last > tbody > tr.torrent" },
-      id: {
-        selector: "a[href*='torrents.php?id=']",
-        attr: "href",
-        filters: [{ name: "querystring", args: ["torrentid", "id"] }],
-      },
-      title: {
-        selector: "div.group_info:has(> a[href*='torrents.php?id='])",
-        elementProcess: (element: HTMLElement) => {
-          // 等价于「cloneNode(true) → 删除直接子 span 与后代 div.torrent_info → innerText」，
-          // 但不再深克隆整行（见 docs/performance-audit.md P2-14）。
-          // 顺带修掉一个运行时缺陷：原实现依赖 Sizzle，但本文件的 Sizzle import 早已被注释掉，
-          // 会导致每一行的标题解析都抛 ReferenceError。
-          return extractTextExcluding(element, ">span, div.torrent_info").trim();
-        },
-      },
-      subTitle: { selector: "div.group_info > div.torrent_info:first" },
-      url: { selector: "a[href*='torrents.php?id=']", attr: "href" },
-      link: {
-        selector: "a[href*='torrents.php?action=download'][title='Download']:first",
-        attr: "href",
-      },
-      time: {
-        selector: [">td:eq(4) span.time[title]", ">td:eq(4) time[title]"],
-        attr: "title",
-        filters: [{ name: "parseTime", args: ["MMM dd yyyy, HH:mm"] }],
-      },
-      size: { selector: ">td:eq(5)" },
-      completed: { selector: ">td:eq(6)" },
-      seeders: { selector: ">td:eq(7)" },
-      leechers: { selector: ">td:eq(8)" },
-      comments: { selector: ">td:eq(3)" },
-      author: { text: "" },
-      category: {
-        text: "Other",
-        selector: "td.cats_col > a > div",
-        case: {
-          ".cats_movie": "Movie",
-          ".cats_tv": "TV",
-          ".cats_music": "Music",
-        },
-      },
-    },
-  },
-
-  userInfo: {
-    ...SchemaMetadata.userInfo!,
-    selectors: {
-      ...SchemaMetadata.userInfo!.selectors!,
-      bonus: {
-        selector: ["[href='bonus.php'] + span"],
-        filters: [{ name: "parseNumber" }],
-      },
-    },
-  },
-  */
-
   // L-43：死站按 types/site.ts 的约定不再保留等级/分类配置（原 7 级规则表已删除；
   // search/category 早已注释，保留供复活时参考）。
 };
-
-/*
-export default class UHDBits extends GazelleJSONAPI {
-  // 使用 AbstractBittorrentSite 的解析方法 (HTML)
-  public override async transformSearchPage(doc: Document, searchConfig: ISearchInput): Promise<ITorrent[]> {
-    return BittorrentSite.prototype.transformSearchPage.call(this, doc, searchConfig);
-  }
-}
-*/

@@ -2,10 +2,8 @@
  * @PDSDefinitions https://github.com/mantou568/pre-dessert-sites/blob/main/site_config/sites/tokyopt.json
  */
 import type { ISiteMetadata } from "../types";
-// B-20j：站点迁域后已恢复服务（见下方 urls 注释），但这里长期被注释掉，
-// 导致 checkSiteMetadataAllow 认为没有 search、该站点从所有搜索入口消失。
-// 仅展开 SchemaMetadata 以恢复基本搜索能力；category 仍保持注释——它需要对照存活站点
-// 的实际分类 id 才能确认（原 id 来自关站前的域名）。
+// B-20j：站点迁域后已恢复服务（见下方 urls 注释），仅展开 SchemaMetadata 以恢复基本搜索能力；
+// category 暂不配置——需对照存活站点的实际分类 id 确认（原 id 来自关站前的域名）。
 import { SchemaMetadata } from "../schemas/NexusPHP";
 
 export const siteMetadata: ISiteMetadata = {
@@ -23,112 +21,6 @@ export const siteMetadata: ISiteMetadata = {
   // refs: https://savept.icu/
   urls: ["uggcf://jjj.gbxlb-znatn.gbc/"],
   legacyUrls: ["uggcf://jjj.gbxlbcg.klm/"],
-
-  /*
-  category: [
-    {
-      name: "分类",
-      key: "cat",
-      options: [
-        { name: "音乐", value: 408 },
-        { name: "其他", value: 409 },
-        { name: "MV", value: 406 },
-        { name: "电视剧", value: 402 },
-        { name: "动漫", value: 405 },
-        { name: "电影", value: 401 },
-      ],
-      cross: { mode: "append" },
-    },
-    {
-      name: "媒介",
-      key: "medium",
-      options: [
-        { name: "WEB-DL", value: 10 },
-        { name: "Track", value: 9 },
-        { name: "CD", value: 8 },
-        { name: "DVD", value: 6 },
-        { name: "HDTV", value: 5 },
-        { name: "Blu-ray", value: 1 },
-        { name: "Encode", value: 7 },
-        { name: "Remux", value: 3 },
-        { name: "UHD Blu-ray", value: 2 },
-        { name: "Other", value: 11 },
-      ],
-      cross: { mode: "append" },
-    },
-    {
-      name: "编码",
-      key: "codec",
-      options: [
-        { name: "H.264/AVC", value: 1 },
-        { name: "H.265/HEVC", value: 2 },
-        { name: "VC-1", value: 3 },
-        { name: "MPEG-2", value: 4 },
-        { name: "AV1", value: 6 },
-        { name: "Other", value: 5 },
-        { name: "x265", value: 7 },
-      ],
-      cross: { mode: "append" },
-    },
-    {
-      name: "音频编码",
-      key: "audiocodec",
-      options: [
-        { name: "AV3V", value: 19 },
-        { name: "OPUS", value: 18 },
-        { name: "ALAC", value: 5 },
-        { name: "AAC", value: 6 },
-        { name: "APE", value: 17 },
-        { name: "TrueHD Atmos", value: 16 },
-        { name: "DDP/E-AC3", value: 15 },
-        { name: "DD/AC3", value: 14 },
-        { name: "LPCM", value: 13 },
-        { name: "TrueHD", value: 12 },
-        { name: "DTS:X", value: 11 },
-        { name: "DTS-HD MA", value: 10 },
-        { name: "DTS", value: 3 },
-        { name: "M4A", value: 9 },
-        { name: "WAV", value: 8 },
-        { name: "MP3", value: 4 },
-        { name: "FLAC", value: 1 },
-        { name: "Other", value: 7 },
-      ],
-      cross: { mode: "append" },
-    },
-    {
-      name: "分辨率",
-      key: "standard",
-      options: [
-        { name: "480p/480i", value: 7 },
-        { name: "720p/720i", value: 3 },
-        { name: "1080p/1080i", value: 1 },
-        { name: "4K/2160p/2160i", value: 6 },
-        { name: "8K/4320p/4320i", value: 5 },
-        { name: "Other", value: 4 },
-      ],
-      cross: { mode: "append" },
-    },
-    {
-      name: "制作组",
-      key: "team",
-      options: [
-        { name: "桜都字幕组", value: 8 },
-        { name: "KitaujiSub", value: 7 },
-        { name: "WiKi", value: 4 },
-        { name: "MySiLU", value: 3 },
-        { name: "HDS", value: 1 },
-        { name: "CHD", value: 2 },
-        { name: "Other", value: 5 },
-        { name: "EastWeb", value: 6 },
-      ],
-      cross: { mode: "append" },
-    },
-    CategoryIncldead,
-    CategorySpstate,
-    CategoryInclbookmarked,
-  ],
-
-   */
 
   levelRequirements: [
     {

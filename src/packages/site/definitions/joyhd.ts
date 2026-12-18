@@ -3,11 +3,8 @@
  * @PDSDefinitions https://github.com/mantou568/pre-dessert-sites/blob/main/site_config/sites/joyhd.json
  */
 import { type ISiteMetadata } from "../types";
-// import { CategoryInclbookmarked, CategorySpstate, SchemaMetadata } from "../schemas/NexusPHP.ts";
 
 export const siteMetadata: ISiteMetadata = {
-  // ...SchemaMetadata,
-
   version: 1,
   id: "joyhd",
   name: "JoyHD",
@@ -22,43 +19,6 @@ export const siteMetadata: ISiteMetadata = {
   urls: ["https://www.joyhd.net/"],
 
   isDead: true,
-
-  /*
-  category: [
-    {
-      name: "类别",
-      key: "cat",
-      options: [
-        { name: "Movie", value: 401 },
-        { name: "TV Series", value: 402 },
-        { name: "Entertainment", value: 403 },
-        { name: "Anime", value: 405 },
-        { name: "Music", value: 414 },
-        { name: "Sport", value: 407 },
-        { name: "Documentaries", value: 404 },
-        { name: "MV", value: 406 },
-        { name: "Software", value: 408 },
-        { name: "Game", value: 410 },
-        { name: "e-Learn", value: 411 },
-        { name: "Other", value: 409 },
-      ],
-      cross: { mode: "append" },
-    },
-    CategorySpstate,
-    CategoryInclbookmarked,
-  ],
-
-  userInfo: {
-    ...SchemaMetadata.userInfo!,
-    selectors: {
-      ...SchemaMetadata.userInfo!.selectors!,
-      bonus: {
-        selector: ["td.rowhead:contains('银元') + td"],
-        filters: [{ name: "parseNumber" }],
-      },
-    },
-  },
-   */
 
   levelRequirements: [
     {

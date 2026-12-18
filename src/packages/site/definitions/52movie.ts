@@ -2,11 +2,8 @@
  * @PDSDefinitions https://github.com/mantou568/pre-dessert-sites/blob/main/site_config/sites/52movie.json
  */
 import type { ISiteMetadata } from "../types";
-// import { CategoryInclbookmarked, CategoryIncldead, CategorySpstate, SchemaMetadata } from "../schemas/NexusPHP";
 
 export const siteMetadata: ISiteMetadata = {
-  // ...SchemaMetadata,
-
   version: 1,
   id: "52movie",
   name: "52movie",
@@ -23,112 +20,6 @@ export const siteMetadata: ISiteMetadata = {
   urls: ["uggcf://jjj.52zbivr.gbc/"],
 
   isDead: true,
-
-  /**
-  category: [
-    {
-      name: "分类",
-      key: "cat",
-      options: [
-        { value: 401, name: "电影" },
-        { value: 402, name: "电视剧" },
-        { value: 403, name: "综艺" },
-        { value: 404, name: "纪录片" },
-        { value: 405, name: "动漫" },
-        { value: 406, name: "Music Videos" },
-        { value: 410, name: "体育" },
-        { value: 409, name: "音乐" },
-        { value: 411, name: "其它" },
-      ],
-      cross: { mode: "append" },
-    },
-    {
-      name: "媒介",
-      key: "medium",
-      options: [
-        { value: 10, name: "Web-DL" },
-        { value: 1, name: "Blu-ray" },
-        { value: 3, name: "Remux" },
-        { value: 7, name: "Encode" },
-        { value: 5, name: "HDTV/TV" },
-        { value: 6, name: "DVD" },
-        { value: 8, name: "CD" },
-        { value: 11, name: "Other" },
-      ],
-      cross: { mode: "append" },
-    },
-    {
-      name: "编码",
-      key: "codec",
-      options: [
-        { value: 1, name: "H.265(x265/HEVC)" },
-        { value: 2, name: "H.264(x264/AVC)" },
-        { value: 3, name: "VC-1" },
-        { value: 5, name: "Xvid" },
-        { value: 6, name: "AV1" },
-        { value: 7, name: "VP8/9" },
-        { value: 8, name: "AVS" },
-        { value: 4, name: "MPEG-2" },
-        { value: 9, name: "Other" },
-      ],
-      cross: { mode: "append" },
-    },
-    {
-      name: "分辨率",
-      key: "standard",
-      options: [
-        { value: 1, name: "1080p" },
-        { value: 2, name: "1080i" },
-        { value: 3, name: "720p" },
-        { value: 4, name: "SD" },
-        { value: 5, name: "4K" },
-        { value: 6, name: "8K" },
-      ],
-      cross: { mode: "append" },
-    },
-    {
-      name: "音频编码",
-      key: "audiocodec",
-      options: [
-        { value: 1, name: "AAC" },
-        { value: 2, name: "AC3(DD)" },
-        { value: 3, name: "DTS" },
-        { value: 4, name: "DTS-HD MA" },
-        { value: 5, name: "E-AC3(DDP)" },
-        { value: 6, name: "E-AC3 Atoms(DDP Atoms)" },
-        { value: 7, name: "TrueHD" },
-        { value: 8, name: "TrueHD Atmos" },
-        { value: 9, name: "LPCM/PCM" },
-        { value: 10, name: "WAV" },
-        { value: 11, name: "FLAC" },
-        { value: 12, name: "APE" },
-        { value: 13, name: "MP2/3" },
-        { value: 14, name: "OGG" },
-        { value: 15, name: "Other" },
-      ],
-      cross: { mode: "append" },
-    },
-    CategoryIncldead,
-    CategorySpstate,
-    CategoryInclbookmarked,
-  ],
-
-  userInfo: {
-    ...SchemaMetadata.userInfo!,
-    selectors: {
-      ...SchemaMetadata.userInfo!.selectors!,
-      bonus: {
-        selector: ["td.rowhead:contains('魔力值') + td", "td.rowhead:contains('Karma'):contains('Points') + td"],
-        filters: [{ name: "parseNumber" }],
-      },
-    },
-    donorConfig: {
-      ...SchemaMetadata.userInfo!.donorConfig,
-      bonusPerHourMultiplier: 1, // selector 已能正确选中加倍后的时魔
-    },
-  },
-
-   */
 
   levelRequirements: [
     {

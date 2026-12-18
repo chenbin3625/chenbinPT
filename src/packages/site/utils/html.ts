@@ -1,5 +1,15 @@
 import type { TSiteFullUrl, TSiteHost } from "../types";
 
+/** 把文本中的连续空白折叠成单个空格并去掉首尾空白；空值归一为空串 */
+export function normalizeText(value: string | null | undefined): string {
+  return (value ?? "").replace(/\s+/g, " ").trim();
+}
+
+/** 读取元素文本（优先 innerText），并做空白归一化 */
+export function getElementText(element?: Element | null): string {
+  return element ? normalizeText((element as HTMLElement).innerText ?? element.textContent ?? "") : "";
+}
+
 /**
  * cloudflare Email 解码方法，来自 https://usamaejaz.com/cloudflare-email-decoding/
  *

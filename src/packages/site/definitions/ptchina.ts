@@ -3,11 +3,8 @@
  * @PDSDefinitions https://github.com/mantou568/pre-dessert-sites/blob/main/site_config/sites/ptchina.json
  */
 import { type ISiteMetadata } from "../types";
-// import { CategoryInclbookmarked, CategoryIncldead, CategorySpstate, SchemaMetadata } from "../schemas/NexusPHP.ts";
 
 export const siteMetadata: ISiteMetadata = {
-  //...SchemaMetadata,
-
   version: 1,
   id: "ptchina",
   name: "PTChina",
@@ -24,122 +21,6 @@ export const siteMetadata: ISiteMetadata = {
   urls: ["uggcf://cgpuvan.bet/"],
 
   isDead: true, // 2025-11-10
-
-  /*
-  category: [
-    {
-      name: "分类",
-      key: "cat",
-      options: [
-        { name: "电影/Movies", value: 401 },
-        { name: "电视剧/TV-Series", value: 402 },
-        { name: "纪录片/Documentary", value: 404 },
-      ],
-      cross: { mode: "append" },
-    },
-    {
-      name: "媒介",
-      key: "medium",
-      options: [
-        { name: "UHD原盘", value: 1 },
-        { name: "UHD DIY", value: 2 },
-        { name: "UHD Remux", value: 3 },
-        { name: "UHD 压制", value: 4 },
-        { name: "BD 原盘", value: 5 },
-        { name: "BD DIY", value: 6 },
-        { name: "BD Remux", value: 7 },
-        { name: "1080p/i压制", value: 8 },
-        { name: "WEB-DL", value: 9 },
-        { name: "HDTV", value: 12 },
-        { name: "Other", value: 13 },
-      ],
-      cross: { mode: "append" },
-    },
-    {
-      name: "编码",
-      key: "codec",
-      options: [
-        { name: "H.264/AVC", value: 1 },
-        { name: "x264", value: 2 },
-        { name: "H.265/HEVC", value: 3 },
-        { name: "X265", value: 4 },
-        { name: "VC-1", value: 5 },
-        { name: "MPEG-2", value: 11 },
-        { name: "Xvid", value: 13 },
-        { name: "MPEG-4", value: 12 },
-        { name: "AV1", value: 14 },
-        { name: "Other", value: 15 },
-      ],
-      cross: { mode: "append" },
-    },
-    {
-      name: "音频编码",
-      key: "audiocodec",
-      options: [
-        { name: "TrueHD Atmos", value: 1 },
-        { name: "DTS", value: 2 },
-        { name: "DTS X", value: 3 },
-        { name: "DTS-HDMA", value: 4 },
-        { name: "DTS-HD HR", value: 5 },
-        { name: "True-HD", value: 6 },
-        { name: "LPCM", value: 7 },
-        { name: "DDP Atmos", value: 15 },
-        { name: "DDP/DD+/EAC3", value: 16 },
-        { name: "DDP/DD+", value: 17 },
-        { name: "AC3", value: 18 },
-        { name: "AAC", value: 19 },
-        { name: "FLAC", value: 20 },
-        { name: "APE", value: 21 },
-        { name: "WAV", value: 22 },
-        { name: "MP3", value: 23 },
-        { name: "Other", value: 24 },
-      ],
-      cross: { mode: "append" },
-    },
-    {
-      name: "分辨率",
-      key: "standard",
-      options: [
-        { name: "4K/UHD/2160P", value: 1 },
-        { name: "2K/1440p", value: 2 },
-        { name: "1080p", value: 3 },
-        { name: "1080i", value: 4 },
-        { name: "Other", value: 6 },
-      ],
-      cross: { mode: "append" },
-    },
-    {
-      name: "制作组",
-      key: "team",
-      options: [
-        { name: "PTChina", value: 1 },
-        { name: "CHD/CHDBits", value: 2 },
-        { name: "HDC/HDChina", value: 3 },
-        { name: "TTG", value: 4 },
-        { name: "WiKi", value: 5 },
-        { name: "beAst", value: 21 },
-        { name: "CMCT", value: 22 },
-        { name: "FRDS", value: 23 },
-        { name: "HDS/HDSky", value: 24 },
-        { name: "OurBits", value: 25 },
-        { name: "PTer", value: 26 },
-        { name: "LemonHD", value: 27 },
-        { name: "HDHome", value: 28 },
-        { name: "PTHome", value: 29 },
-        { name: "Audiences", value: 30 },
-        { name: "Hares", value: 31 },
-        { name: "BTN/NTb", value: 32 },
-        { name: "EPSiLON", value: 33 },
-        { name: "FraMeSToR", value: 34 },
-        { name: "Other", value: 35 },
-      ],
-      cross: { mode: "append" },
-    },
-    CategoryIncldead,
-    CategorySpstate,
-    CategoryInclbookmarked,
-  ],
-   */
 
   levelRequirements: [
     {

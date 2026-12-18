@@ -34,9 +34,6 @@ export const siteMetadata: ISiteMetadata = {
       link: { selector: "td.action a", attr: "href" },
       time: { selector: "td.date time", attr: "datetime" },
       size: { selector: "td.size", filters: [{ name: "parseSize" }] },
-      // seeders: { selector: "td:nth-child(5) div.seed" },
-      // leechers: { selector: "td:nth-child(5) div.leech" },
-      // completed: { selector: "td:nth-child(5) div.done" },
     },
   },
 

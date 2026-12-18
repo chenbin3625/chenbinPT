@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { nextTick, ref, watch, computed } from "vue";
 import { nanoid } from "nanoid";
-import { useI18n } from "vue-i18n";
 import { isJSON } from "es-toolkit";
 import type { TSiteID } from "@ptd/site";
 
 import type { ISearchSolution } from "@/shared/types/storages/metadata.ts";
+import { useI18nWithFallback } from "@/options/composables/useI18nWithFallback.ts";
 import { firstError, formValidateRules } from "@/options/utils.ts";
 
 import {
@@ -27,12 +27,7 @@ const { siteId, selectCategory, saveGeneratedSolution } = defineProps<{
   saveGeneratedSolution: (searchSolution: ISearchSolution) => void;
 }>();
 
-const { t, te } = useI18n();
-
-/** 新增文案尚未进入语言包时回退英文（keys 见 fix report 的「需 G/F1 跟进」） */
-function tWithFallback(key: string, fallback: string, args?: Record<string, unknown>): string {
-  return te(key) ? t(key, args as any) : fallback;
-}
+const { t, tWithFallback } = useI18nWithFallback();
 
 const searchSolution = ref<ISearchSolution>({} as ISearchSolution);
 const searchSolutionEntryRequestConfig = ref<string>("");

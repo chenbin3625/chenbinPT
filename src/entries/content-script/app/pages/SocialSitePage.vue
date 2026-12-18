@@ -6,6 +6,7 @@ import { ISocialSitePageInformation, socialPageParserMatchesMap } from "@ptd/soc
 
 import { useConfigStore } from "@/options/stores/config.ts";
 import { usePtdData } from "../injectionKeys.ts";
+import { getCurrentPageUrlForMatch, testUrlPattern } from "../pagePatterns.ts";
 import { doKeywordSearch } from "../utils.ts";
 
 import SpeedDialBtn from "@/content-script/app/components/SpeedDialBtn.vue";
@@ -23,33 +24,15 @@ function buildSearchKeywordById(parseResult: ISocialSitePageInformation) {
   return `${ptdData.socialSite!}|${parseResult.id}`;
 }
 
-/** 与引导期 `matchSocialPageUrl` 保持一致：只用 origin + pathname 匹配，避免 query 影响页面识别 */
-function getPageUrlForMatch(): string {
-  try {
-    return `${window.location.origin}${window.location.pathname}`;
-  } catch {
-    return window.location.href;
-  }
-}
-
-/** 站点定义里的模式串可能是非法正则：解析失败按「不匹配」处理，不让整条动作抛错 */
-function testPageParserPattern(pattern: unknown, url: string): boolean {
-  try {
-    return new RegExp(pattern as string | RegExp, "i").test(url);
-  } catch {
-    return false;
-  }
-}
-
 async function handleSearch() {
   // 解析页面
   try {
     const parserMatches = socialPageParserMatchesMap[ptdData.socialSite!];
-    const pageUrl = getPageUrlForMatch();
+    const pageUrl = getCurrentPageUrlForMatch();
     let anyPatternMatched = false;
 
     for (const [pattern, parser] of parserMatches) {
-      if (!testPageParserPattern(pattern, pageUrl)) continue;
+      if (!testUrlPattern(pattern, pageUrl)) continue;
       anyPatternMatched = true;
 
       const parseResult = await parser(document.cloneNode(true) as Document);

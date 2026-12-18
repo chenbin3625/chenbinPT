@@ -4,11 +4,8 @@
  * @PTMDefinitions https://github.com/JustLookAtNow/pt_mate/blob/master/assets/sites/rousi.json
  */
 import type { ISiteMetadata } from "../types";
-// import { CategoryIncldead, CategorySpstate, CategoryInclbookmarked, SchemaMetadata } from "../schemas/NexusPHP.ts";
 
 export const siteMetadata: ISiteMetadata = {
-  // ...SchemaMetadata,
-
   version: 1,
   id: "rousi",
   name: "Rousi",
@@ -26,55 +23,6 @@ export const siteMetadata: ISiteMetadata = {
 
   urls: ["uggcf://ebhfv.mvc/"],
   favicon: "./rousi.ico",
-
-  /*
-  category: [
-    {
-      name: "分类",
-      key: "cat",
-      options: [
-        { value: 401, name: "Movies(电影)" },
-        { value: 402, name: "TV Series(电视剧)" },
-        { value: 403, name: "TV Shows(综艺)" },
-        { value: 407, name: "Sports(体育、竞技、武术及相关)" },
-        { value: 404, name: "Documentaries(纪录片)" },
-        { value: 410, name: "Games(游戏及相关)" },
-        { value: 406, name: "Music(音乐、专辑、MV、演唱会)" },
-        { value: 419, name: "Art(舞蹈、歌剧、戏曲、相声、评书等)" },
-        { value: 411, name: "Science(科学、知识、技能)" },
-        { value: 412, name: "School(应试、考级、初中以上教育)" },
-        { value: 413, name: "Book(书籍、杂志、报刊、有声书)" },
-        { value: 414, name: "Code(IT技术、建模、编程、信息技术、大数据、人工智能)" },
-        { value: 405, name: "Animations(3D动画、2.5次元)" },
-        { value: 415, name: "ACGN(二次元、漫画、动漫)" },
-        { value: 416, name: "Baby(婴幼、儿童、早教、小学及相关)" },
-        { value: 417, name: "Resource(图片、文档、素材、模板)" },
-        { value: 418, name: "Software(软件、系统、程序、APP等)" },
-        { value: 409, name: "Other(其它，确认上边无分类)" },
-      ],
-      cross: { mode: "append" },
-    },
-    CategoryIncldead,
-    CategorySpstate,
-    CategoryInclbookmarked,
-    {
-      name: "审核状态：",
-      key: "audit",
-      options: [
-        { value: "", name: "全部" },
-        { value: 0, name: "未审" },
-        { value: 1, name: "通过" },
-        { value: 2, name: "拒绝" },
-      ],
-      cross: false,
-    },
-  ],
-  searchEntry: {
-    area_torrents: { name: "综合", requestConfig: { url: "/torrents.php" } },
-    area_special: { name: "9kg", enabled: false, requestConfig: { url: "/special.php" } },
-  },
-
-  */
 
   levelRequirements: [
     {

@@ -62,7 +62,6 @@ export const siteMetadata: ISiteMetadata = {
 
     selectors: {
       rows: { selector: "table.listing tr.category_0", merge: 2 },
-      //id: { selector: "td.stats", filters: [(t: string) => t.match(/ID: (\d+)/)?.[1]] },
       id: { selector: 'a[href^="details.php?id="]', attr: "href", filters: [{ name: "querystring", args: ["id"] }] },
       title: { selector: 'td.desc-top a[type="application/x-bittorrent"]' },
       subTitle: { selector: "td.desc-bot", filters: [(t: string) => t.match(/Comment: ([^|]+) ?/)?.[1] ?? ""] },

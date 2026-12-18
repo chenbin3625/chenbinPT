@@ -7,18 +7,15 @@ import {
   EyeOutlined,
   SettingOutlined,
 } from "@ant-design/icons-vue";
-import { filesize } from "filesize";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { formatDate } from "@/options/utils.ts";
 import { useUpdateActions } from "@/options/composables/useUpdateActions.ts";
 import {
   compareVersion,
   extractVersion,
   UPDATE_RELEASES_PAGE_URL,
   type IUpdateCheckState,
-  type IUpdateReleaseAsset,
 } from "@/shared/updateCheck.ts";
 
 const props = defineProps<{
@@ -37,8 +34,17 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 const latest = computed(() => props.state?.latest);
-const { downloadingUrl, openingExtensions, isFirefox, triggerDownload, copyChecksum, handleOpenExtensionsPage } =
-  useUpdateActions(latest);
+const {
+  downloadingUrl,
+  openingExtensions,
+  isFirefox,
+  publishedAtLabel,
+  primaryAssetSizeLabel,
+  otherAssets,
+  triggerDownload,
+  copyChecksum,
+  handleOpenExtensionsPage,
+} = useUpdateActions(latest);
 const currentVersionLabel = computed(() => {
   const raw = props.state?.currentVersion || (typeof __EXT_VERSION__ !== "undefined" ? __EXT_VERSION__ : "");
   const normalized = extractVersion(raw);
@@ -51,24 +57,6 @@ const latestVersionLabel = computed(() => {
 const isIgnored = computed(() => {
   if (!latest.value?.version || !props.ignoredVersion) return false;
   return compareVersion(latest.value.version, props.ignoredVersion) === 0;
-});
-
-const otherAssets = computed<IUpdateReleaseAsset[]>(() => {
-  const all = latest.value?.allAssets ?? [];
-  const primaryUrl = latest.value?.asset?.url;
-  return all.filter((asset) => asset.url !== primaryUrl);
-});
-
-const publishedAtLabel = computed(() => {
-  const publishedAt = latest.value?.publishedAt;
-  if (!publishedAt) return "";
-  const timestamp = Date.parse(publishedAt);
-  return Number.isFinite(timestamp) ? formatDate(timestamp) : publishedAt;
-});
-
-const primaryAssetSizeLabel = computed(() => {
-  const size = latest.value?.asset?.size;
-  return typeof size === "number" && Number.isFinite(size) ? String(filesize(size)) : "";
 });
 
 function closeModal() {

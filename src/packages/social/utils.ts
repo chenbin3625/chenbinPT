@@ -10,6 +10,11 @@ export function commonParseFactory(urlPatterns: (string | RegExp)[]): (query: st
   };
 }
 
+/** 推荐条目的稳定唯一键：`category:site:id` */
+export function getSocialRecommendationItemKey(item: { category: string; site: string; id: string }): string {
+  return `${item.category}:${item.site}:${item.id}`;
+}
+
 /**
  * 把 inet_aton 支持的旧式 IPv4 写法（`127.1`、`2130706433`、`0x7f000001`、`0177.0.0.1`）
  * 展开成点分十进制；URL 解析通常会归一化，但这里是独立的安全判据，不能依赖调用方。

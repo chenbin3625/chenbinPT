@@ -11,6 +11,7 @@ import { EResultParseStatus, ETorrentStatus } from "../types.ts";
 import {
   classifySiteError,
   hasNonLatinCharacters,
+  normalizeText,
   parseSizeString,
   parseTimeToLiveToDate,
   parseValidTimeStringInZone,
@@ -472,7 +473,6 @@ export default class BroadcastTheNet extends Gazelle {
     let currentSeason = "";
     let currentYear = "";
 
-    const normalizeText = (text: string | null | undefined): string => (text || "").replace(/\s+/g, " ").trim();
     const resolveUrl = (href: string | null | undefined): string | undefined => {
       if (!href) return undefined;
 

@@ -916,8 +916,6 @@ export const SchemaMetadata: TSchemaMetadata<TMetadataKeys> = {
        * 否则将使用方法 parseUserInfoForSeedingStatus 进行获取
        *
        */
-      // seeding: { }
-      // seedingSize: { }
     },
     process: [
       {

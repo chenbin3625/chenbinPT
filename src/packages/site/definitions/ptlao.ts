@@ -2,10 +2,8 @@
  * @JackettDefinitions https://github.com/Jackett/Jackett/blob/master/src/Jackett.Common/Definitions/ptlao.yml
  */
 import { type ISiteMetadata } from "../types";
-// import { SchemaMetadata } from "../schemas/NexusPHP";
 
 export const siteMetadata: ISiteMetadata = {
-  // ...SchemaMetadata,
   version: 1,
 
   id: "ptlao",
