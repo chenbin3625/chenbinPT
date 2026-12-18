@@ -65,6 +65,15 @@ const timeFilterWithDay = (query: string): string => {
   return `${date.toISOString().slice(0, 10)} ${dateParts[1].trim()}`;
 };
 const timeFilterWithoutDay: TQueryFilter = { name: "parseTime", args: ["MMMM dd, yyyy,\u00A0HH:mm:ss"] };
+/**
+ * 2026-12-17 改版（Jackett 同步，上游 53e811c）：列表第 5 列变成 `16/12/2026<br>09:39`
+ * （dd/MM/yyyy HH:mm，站点时间 GMT）。这里归一成 `yyyy-MM-dd HH:mm:ss` 墙上时间串，
+ * 再交给紧随其后的 parseTime 按 metadata.timezoneOffset 换算；旧版文本原样透传。
+ */
+const timeFilterAbsDate = (raw: string): string => {
+  const m = /(\d{2})\/(\d{2})\/(\d{4})\s*(\d{2}):(\d{2})/.exec(String(raw ?? ""));
+  return m ? `${m[3]}-${m[2]}-${m[1]} ${m[4]}:${m[5]}:00` : String(raw ?? "");
+};
 // E3-7：归一化出的 `yyyy-MM-dd HH:mm:ss` 墙上时间串交给 parseFuzzyTime —— runQueryFilters 会先按
 // metadata.timezoneOffset 走 parseValidTimeStringInZone；解析不出时再退回 TTL 解析（旧实现用的
 // parseTime 在失败时原样返回字符串，最终由 parseWholeTorrentFromRow 变成 0）。
@@ -130,7 +139,10 @@ export const siteMetadata: ISiteMetadata = {
       },
     },
     selectors: {
-      rows: { selector: "table.lista[width='100%'] > tbody > style ~ tr" },
+      // 2026-12-17 Jackett 更新（https://github.com/Jackett/Jackett/commit/b146ae54c65ca48671609ffec2c5638e2712a60a ）：
+      // 列表页改版为 `table.tl-list`（旧版是 `table.lista[width="100%"] > tbody > style ~ tr`，已是旧模板）。
+      // 同时保留旧选择器以兼容尚未切换的镜像/缓存页面。
+      rows: { selector: "table.tl-list > tbody > tr, table.lista[width='100%'] > tbody > style ~ tr" },
       category: {
         selector: "td a[href^='index.php?page=torrents&category=']",
         attr: "href",
@@ -139,11 +151,12 @@ export const siteMetadata: ISiteMetadata = {
       title: { selector: "td a[href^='index.php?page=torrent-details']" },
       url: { selector: "td a[href^='index.php?page=torrent-details']", attr: "href" },
       link: { selector: "a[href^='download.php?id=']", attr: "href" },
+      // 改版后第 5 列是 `16/12/2026<br>09:39` 这类 dd/MM/yyyy HH:mm（时间线仍兼容旧模板的 Today/Yesterday 与相对时间）。
       time: {
         selector: ["td:nth-child(5):contains('day')", "td:nth-child(5):not(:contains('day'))"],
         switchFilters: {
           "td:nth-child(5):contains('day')": [timeFilterWithDay, timeFilterInZone],
-          "td:nth-child(5):not(:contains('day'))": [timeFilterWithoutDay],
+          "td:nth-child(5):not(:contains('day'))": [timeFilterAbsDate, timeFilterWithoutDay],
         },
       },
       size: { selector: "td:nth-child(6)", filters: [{ name: "parseSize" }] },
