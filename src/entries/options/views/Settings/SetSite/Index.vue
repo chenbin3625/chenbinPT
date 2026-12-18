@@ -9,6 +9,7 @@ import {
   FilterOutlined,
   MinusOutlined,
   PlusOutlined,
+  QuestionCircleOutlined,
   ScanOutlined,
   SearchOutlined,
   ThunderboltOutlined,
@@ -27,6 +28,7 @@ import { useMetadataStore } from "@/options/stores/metadata.ts";
 import { useRuntimeStore } from "@/options/stores/runtime.ts";
 import { useTableCustomFilter } from "@/options/directives/useAdvanceFilter.ts";
 import { cycleKeywordFilterState } from "@/options/views/Overview/DownloadHistory/advanceFilter.ts";
+import { resolveColor } from "@/shared/colors.ts";
 import { useStoreHydrating } from "@/options/composables/useStoreHydrating.ts";
 import {
   applyTableActionColumn,
@@ -59,6 +61,18 @@ const { t } = useI18n();
 const configStore = useConfigStore();
 const runtimeStore = useRuntimeStore();
 const metadataStore = useMetadataStore();
+
+const infoIconColor = resolveColor("info");
+
+/**
+ * 「获取个人信息」开关旁常驻问号图标的提示文案。
+ */
+function userInfoSwitchHint(item: ISiteTableItem): string {
+  if (item.metadata.isDead) return t("SetSite.common.siteDead");
+  if (item.userConfig.isOffline) return t("SetSite.common.siteOffline");
+  if (!item.metadata.hasUserInfo) return t("SetSite.common.noUserInfo");
+  return t("SetSite.common.allowQueryUserInfoHint");
+}
 
 // metadata store 从 chrome.storage 的异步水合期间不能把「空」当最终结果渲染
 const isStoreHydrating = useStoreHydrating(metadataStore);
@@ -557,12 +571,18 @@ function isKeywordExcluded(filterKey: string, value: unknown): boolean {
         </template>
 
         <template v-else-if="column.key === 'userConfig.allowQueryUserInfo'">
-          <a-switch
-            v-model:checked="record.userConfig.allowQueryUserInfo"
-            class="table-switch-btn"
-            :disabled="record.metadata.isDead || record.userConfig.isOffline || !record.metadata.hasUserInfo"
-            @change="(v: boolean) => metadataStore.simplePatch('sites', record.id, 'allowQueryUserInfo', v)"
-          />
+          <a-flex align="center" justify="center" :gap="4">
+            <a-switch
+              :checked="record.metadata.hasUserInfo ? record.userConfig.allowQueryUserInfo : false"
+              class="table-switch-btn"
+              :disabled="record.metadata.isDead || record.userConfig.isOffline || !record.metadata.hasUserInfo"
+              @change="(v: boolean) => metadataStore.simplePatch('sites', record.id, 'allowQueryUserInfo', v)"
+            />
+            <!-- 常驻小问号：禁用态的 a-switch 不保证触发 hover，所以提示挂在图标上 -->
+            <a-tooltip :title="userInfoSwitchHint(record)" placement="top" :overlay-style="{ maxWidth: '400px' }">
+              <QuestionCircleOutlined :style="{ color: infoIconColor, cursor: 'help' }" />
+            </a-tooltip>
+          </a-flex>
         </template>
 
         <template v-else-if="column.key === 'userConfig.allowContentScript'">

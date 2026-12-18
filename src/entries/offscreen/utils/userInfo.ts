@@ -189,7 +189,7 @@ export async function getSiteUserInfoResult(payload: TGetSiteUserInfoPayload) {
       }
 
       // 获取历史信息（只取当前站点，避免整份 metadata / config 跨上下文传输）
-      let lastUserInfo =
+      const rawLastUserInfo =
         ((await sendMessage("getExtStoragePath", {
           key: "metadata",
           path: ["lastUserInfo", siteId],
@@ -200,16 +200,15 @@ export async function getSiteUserInfoResult(payload: TGetSiteUserInfoPayload) {
         path: "userInfo.alwaysPickLastUserInfo",
         defaultValue: true,
       });
-      if (!(alwaysPickLastUserInfo ?? true) || lastUserInfo.status !== EResultParseStatus.success) {
-        lastUserInfo = {} as IUserInfo;
-      }
 
-      let userInfo = lastUserInfo;
+      // 只有上一次成功快照才可复用；失败/空结果不能覆盖或回传有效历史
+      let userInfo: Partial<IUserInfo> = rawLastUserInfo.status === EResultParseStatus.success ? rawLastUserInfo : {};
       if (site.allowQueryUserInfo) {
-        // 调用站点实例获取用户信息
-        userInfo = await site.getUserInfoResult(userInfo);
-      } else if (site.metadata.type === "private" && !site.isOnline && isEmpty(lastUserInfo)) {
-        // 如果 private 站点不允许查询用户信息（），则尝试从 userInfo 中获取最近一次的用户信息（回退），以避免 metadata.lastUserInfo 为 undefined 的情况
+        // 仅在真正发起查询时，按 alwaysPickLastUserInfo 决定是否传入上次成功数据供 pickLast 复用
+        const lastUserInfo = (alwaysPickLastUserInfo ?? true) ? userInfo : ({} as IUserInfo);
+        userInfo = await site.getUserInfoResult(lastUserInfo);
+      } else if (site.metadata.type === "private" && !site.isOnline && isEmpty(userInfo)) {
+        // 如果 private 站点不允许查询用户信息，则尝试从 userInfo 中获取最近一次的用户信息（回退），以避免 metadata.lastUserInfo 为 undefined 的情况
         const userInfoSite =
           ((await sendMessage("getExtStoragePath", {
             key: "userInfo",
@@ -232,8 +231,19 @@ export async function getSiteUserInfoResult(payload: TGetSiteUserInfoPayload) {
         }
       }
 
-      await setSiteLastUserInfo(userInfo);
-      return userInfo!;
+      if (isEmpty(userInfo)) {
+        // 不可查询 / 无历史可回退时返回 passParse（而非空对象），避免调用方把空结果当成刷新失败
+        userInfo = {
+          site: siteId,
+          status: EResultParseStatus.passParse,
+          updateAt: +new Date(),
+        };
+      } else if (!userInfo.site) {
+        userInfo = { ...userInfo, site: siteId };
+      }
+
+      await setSiteLastUserInfo(userInfo as IUserInfo);
+      return userInfo as IUserInfo;
     },
     { signal },
   ))!;

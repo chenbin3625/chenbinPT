@@ -33,7 +33,8 @@ const { EResultParseStatus } = await import("@ptd/site/types.ts");
 const makeDoc = (html: string) => new DOMParser().parseFromString(`<html><body>${html}</body></html>`, "text/html");
 
 // 与真实 avistaz/privatehd 等定义一致：直接用 schema 自带的 userInfo 选择器（`:self` + elementProcess 按表格标签取值）
-const { SchemaMetadata } = await import("@ptd/site/schemas/AvistazNetwork.ts");
+const { SchemaMetadata, avzNetUserInfo, enableAvistazUserInfoFetching } =
+  await import("@ptd/site/schemas/AvistazNetwork.ts");
 const metadata = {
   ...SchemaMetadata,
   id: "avz-test",
@@ -99,4 +100,12 @@ describe("AvistaZ：做种列表翻页节流（M-28）", () => {
     const gaps = pageRequests.slice(1).map((entry, i) => entry.at - pageRequests[i]!.at);
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(400);
   }, 20_000);
+});
+
+describe("AvistaZ：构建宏开启时挂载 userInfo", () => {
+  it("宏开启时 SchemaMetadata.userInfo 与子类复用配置可用", () => {
+    expect(enableAvistazUserInfoFetching).toBe(true);
+    expect(SchemaMetadata.userInfo).toBeDefined();
+    expect(SchemaMetadata.userInfo?.selectors?.name).toBe(avzNetUserInfo?.selectors?.name);
+  });
 });

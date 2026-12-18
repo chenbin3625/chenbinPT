@@ -513,7 +513,10 @@ function autoFlushUserInfo(retryIndex: number = 0): () => Promise<IAutoFlushResu
                 USER_INFO_SITE_WAIT_TIMEOUT,
                 `Timed out after ${USER_INFO_SITE_WAIT_TIMEOUT}ms waiting for user info of site ${siteId}`,
               );
-              if (userInfoResult.status !== EResultParseStatus.success) {
+              if (
+                userInfoResult.status !== EResultParseStatus.success &&
+                userInfoResult.status !== EResultParseStatus.passParse
+              ) {
                 failFlushSites.push(siteId);
               }
               if (alertsConfig?.enabled) {

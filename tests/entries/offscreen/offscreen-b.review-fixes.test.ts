@@ -244,6 +244,52 @@ describe("setSiteLastUserInfo（OFFSCREEN-2）", () => {
     expect(storageStore.get("userInfo")).toBeUndefined();
   });
 
+  it("不可查询用户信息的站点没有历史时返回 passParse，且不写入空结果/失败记录", async () => {
+    const { getSiteUserInfoResult } = await loadUserInfoModule();
+    installMessageRouter();
+    storageStore.set("metadata", { lastUserInfo: {} });
+    storageStore.set("config", { userInfo: { alwaysPickLastUserInfo: true } });
+
+    mocks.getSiteInstance.mockResolvedValue({
+      url: "https://avz.example/",
+      allowQueryUserInfo: false,
+      isOnline: true,
+      metadata: { type: "private" },
+      getUserInfoResult: vi.fn(),
+    });
+
+    const result = await getSiteUserInfoResult("avistaz");
+    expect(result.status).toBe(EResultParseStatus.passParse);
+    expect(result.site).toBe("avistaz");
+    expect(mocks.getSiteInstance.mock.results.at(-1)?.value).toBeTruthy();
+
+    const metadata = storageStore.get("metadata") as any;
+    expect(metadata.lastUserInfo.avistaz).toBeUndefined();
+    expect(metadata.lastUserInfoFailures?.avistaz).toBeUndefined();
+  });
+
+  it("不可查询用户信息时即使 alwaysPickLastUserInfo=false 也保留上次成功数据", async () => {
+    const { getSiteUserInfoResult } = await loadUserInfoModule();
+    installMessageRouter();
+    storageStore.set("metadata", { lastUserInfo: { avistaz: { ...lastSuccess, site: "avistaz" } } });
+    storageStore.set("config", { userInfo: { alwaysPickLastUserInfo: false } });
+
+    mocks.getSiteInstance.mockResolvedValue({
+      url: "https://avz.example/",
+      allowQueryUserInfo: false,
+      isOnline: true,
+      metadata: { type: "private" },
+      getUserInfoResult: vi.fn(),
+    });
+
+    const result = await getSiteUserInfoResult("avistaz");
+    expect(result.status).toBe(EResultParseStatus.success);
+    expect(result.uploaded).toBe(lastSuccess.uploaded);
+
+    const metadata = storageStore.get("metadata") as any;
+    expect(metadata.lastUserInfo.avistaz.uploaded).toBe(lastSuccess.uploaded);
+  });
+
   it("刷新成功时正常覆盖 metadata.lastUserInfo 并写入当天历史", async () => {
     const { getSiteUserInfoResult } = await loadUserInfoModule();
     installMessageRouter();
