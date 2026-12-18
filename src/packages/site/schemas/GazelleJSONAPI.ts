@@ -517,7 +517,7 @@ export default class GazelleJSONAPI extends GazelleBase {
 
   public override async transformSearchPage(
     doc: browseJsonResponse | any,
-    searchConfig: ISearchInput,
+    _searchConfig: ISearchInput,
   ): Promise<ITorrent[]> {
     const torrents: ITorrent[] = [];
 
@@ -550,7 +550,7 @@ export default class GazelleJSONAPI extends GazelleBase {
     return this.getTorrentDownloadLinkFactory("torrentid")(torrent);
   }
 
-  public override async getUserInfoResult(lastUserInfo: Partial<IUserInfo> = {}): Promise<IUserInfo> {
+  public override async getUserInfoResult(_lastUserInfo: Partial<IUserInfo> = {}): Promise<IUserInfo> {
     let flushUserInfo: IUserInfo = {
       status: EResultParseStatus.unknownError,
       updateAt: +new Date(),

@@ -8,24 +8,9 @@ import { cloneDeep } from "es-toolkit";
 import { message } from "ant-design-vue";
 
 import { toSerializable } from "@/shared/messagesSerializable.ts";
+import { isPlainObject as isPlain } from "@/shared/plainObject.ts";
+import { isContentScriptStorageContext } from "@/shared/storageContext.ts";
 import { i18n } from "@/options/plugins/i18n.ts";
-
-function isContentScriptStorageContext(): boolean {
-  try {
-    const runtimeId = globalThis.chrome?.runtime?.id;
-    const href = globalThis.location?.href;
-    if (!runtimeId || typeof href !== "string") {
-      return false;
-    }
-    const extensionBase = globalThis.chrome?.runtime?.getURL?.("");
-    if (extensionBase && href.startsWith(extensionBase)) {
-      return false;
-    }
-    return /^(https?|file):/.test(globalThis.location?.protocol ?? "");
-  } catch {
-    return false;
-  }
-}
 
 /**
  * 取可用的 storage 区域；宿主没有完整扩展 API 时返回 null。
@@ -86,27 +71,6 @@ function toWriteSnapshot<T>(newValue: T): T {
 /** 真正写盘。拆成独立函数是为了让插件能在调用它之前先登记本次写入的内容快照 */
 async function writeSerializedSnapshot<T>(key: string, serialized: T, storage: chrome.storage.AreaName): Promise<void> {
   await getUsableStorageArea(storage)?.set({ [key]: serialized });
-}
-
-/**
- * 普通对象判定（原型是 `Object.prototype` 或 `null`，不含数组 / null / 类实例）。
- * 「最小 patch」与「落盘前合并」的递归边界都由它决定：数组与其它值一律当作不可再分的叶子。
- *
- * 为什么必须判原型（缺陷清单 G4）：旧实现只判 `typeof === "object" && !Array.isArray`，
- * 于是 `Date` / `Map` / `Set` / `RegExp` 也被当成普通对象 —— 它们的 `Object.keys()` 都是 `[]`，
- * 两个不同时间的 `Date` 会被 `isDeepEqual` 判成相等，`collectPathChanges` 也不产生任何 patch
- * （外部对这些字段的改动被静默丢弃，本地一直显示旧值）。
- *
- * 同时作为**类型谓词**：`chrome.storage.get()` 读回来的是 `unknown`（见 mergeBeforeWrite），
- * 落盘前合并要就地改写这棵对象树，必须在调用处完成收窄 —— 判定与收窄共用同一个函数，
- * 不额外引入 `as any` 这类会骗过编译器的断言。
- */
-function isPlain(value: any): value is Record<string, any> {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) {
-    return false;
-  }
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
 }
 
 /**

@@ -456,7 +456,7 @@ export default class PassThePopcorn extends Gazelle {
     return this.parseMovieTorrents(movie, authKey, torrentPass)[0] ?? {};
   }
 
-  public override async transformSearchPage(doc: Document, searchConfig: ISearchInput): Promise<ITorrent[]> {
+  public override async transformSearchPage(doc: Document, _searchConfig: ISearchInput): Promise<ITorrent[]> {
     const torrents: ITorrent[] = [];
 
     const scripts = selectElements("script", doc) as HTMLScriptElement[];

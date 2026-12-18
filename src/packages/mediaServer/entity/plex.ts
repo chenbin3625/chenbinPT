@@ -1,4 +1,3 @@
-import urlJoin from "url-join";
 import { toMerged } from "es-toolkit";
 
 import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";

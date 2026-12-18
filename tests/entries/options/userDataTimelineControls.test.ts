@@ -234,7 +234,7 @@ describe("时间轴显示内容控件", () => {
 describe("统计页用户名输入", () => {
   it("用户名可直接编辑并写回 store", async () => {
     const pinia = prepareOptionsPinia();
-    const { i18nInstance } = await import("@/options/plugins/i18n.ts");
+    await import("@/options/plugins/i18n.ts");
     const { default: StatisticView } = await import("@/options/views/Overview/MyData/UserDataStatistic/Index.vue");
     const { useConfigStore } = await import("@/options/stores/config.ts");
 

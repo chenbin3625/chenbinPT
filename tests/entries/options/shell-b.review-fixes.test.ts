@@ -421,16 +421,6 @@ describe("OPTIONSSHELL-9：下载器元数据必须只服务当前选中的下�
  * OPTIONSSHELL-10：SiteName / SiteFavicon 的当前性校验与失败回退
  * ------------------------------------------------------------------ */
 
-function mountWithSiteId(component: any, initial: string) {
-  const siteIdRef = ref(initial);
-  const Host = defineComponent({
-    name: "SiteIdHost",
-    setup: () => () => h(component, { siteId: siteIdRef.value }),
-  });
-  const view = mountOptionsView(Host);
-  return { view, siteIdRef };
-}
-
 describe("OPTIONSSHELL-10：SiteName", () => {
   async function prepareMetadataStore() {
     const pinia = prepareOptionsPinia();

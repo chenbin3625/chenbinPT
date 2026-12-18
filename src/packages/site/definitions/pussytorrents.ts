@@ -3,9 +3,8 @@
  * @PTPPDefinitions https://github.com/chenbin3625/PT-Plugin-Plus/blob/dev/resource/sites/pussytorrents.org/config.json
  */
 import type { AxiosRequestConfig, AxiosResponse } from "axios";
-import type { ISearchInput, ISiteMetadata, ITorrent, IUserInfo } from "../types";
-import { EResultParseStatus } from "../types";
-import { logMessage, parseSizeString, createDocument, restoreSecureLink, siteErrorLogData } from "../utils";
+import type { ISiteMetadata } from "../types";
+import { logMessage, parseSizeString, restoreSecureLink, siteErrorLogData } from "../utils";
 import PrivateSite from "../schemas/AbstractPrivateSite.ts";
 
 /**
@@ -15,23 +14,6 @@ import PrivateSite from "../schemas/AbstractPrivateSite.ts";
  * 既保持请求头原值不变，又不让仓库里出现明文域名。
  */
 const SITE_ORIGIN = restoreSecureLink("uggcf://chfflgbeeragf.bet/").replace(/\/+$/, "");
-
-interface SnatchListResponseData {
-  aaData: [
-    string, // Torrent link HTML
-    string, // Size
-    string, // Snatched
-    string, // Downloaded
-    string, // Uploaded
-    string, // Ratio
-    number, // Announcements
-    number, // Completed
-    string, // Active
-  ][];
-  iTotalDisplayRecords: number;
-  iTotalRecords: number;
-  sEcho: number;
-}
 
 export const siteMetadata: ISiteMetadata = {
   id: "pussytorrents",
@@ -51,7 +33,7 @@ export const siteMetadata: ISiteMetadata = {
     requestConfig: {
       url: "/torrents/browse",
     },
-    requestConfigTransformer: ({ keywords, searchEntry, requestConfig }) => {
+    requestConfigTransformer: ({ keywords, requestConfig }) => {
       const baseUrl = requestConfig!.url || "";
       if (keywords) {
         delete requestConfig!.params?.keywords;

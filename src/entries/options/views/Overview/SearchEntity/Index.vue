@@ -689,7 +689,7 @@ watch(
           updateTableFilterNow();
           buildAdvanceItemPropsFn();
         })
-        .catch((error) => {
+        .catch(() => {
           // F13：快照读取失败（offscreen 不可用 / IndexedDB 数据缺失）原先没有任何 catch，
           // 页面停在旧数据上一声不响。这里清空并明确提示。
           if (loadToken !== snapshotLoadToken) return;

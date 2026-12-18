@@ -345,7 +345,7 @@ describe("E-8：Gazelle 合成下载链接必须带上 authkey/torrent_pass", ()
     public requestCount = 0;
     public lastRequestUrl = "";
 
-    public override async request<T>(config: any): Promise<any> {
+    public override async request<_T>(config: any): Promise<any> {
       this.requestCount++;
       this.lastRequestUrl = config?.url ?? "";
       return { data: this.pageDoc, status: 200, headers: {}, config: {} } as any;

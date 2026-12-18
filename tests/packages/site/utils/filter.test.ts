@@ -14,7 +14,6 @@ const parseNumber = definedFilters.parseNumber as (query: unknown) => number;
 const parseTTL = definedFilters.parseTTL as (query: unknown) => number | string;
 const parseFuzzyTime = definedFilters.parseFuzzyTime as (query: unknown, args?: string[]) => number | string;
 
-const KB = 1024;
 const MB = 1024 ** 2;
 const GB = 1024 ** 3;
 const TB = 1024 ** 4;

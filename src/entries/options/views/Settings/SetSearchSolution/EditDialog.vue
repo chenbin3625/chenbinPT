@@ -16,7 +16,7 @@ import {
 
 import { useRuntimeStore } from "@/options/stores/runtime.ts";
 import { useMetadataStore } from "@/options/stores/metadata.ts";
-import { formValidateRules } from "@/options/utils.ts";
+import { firstError, formValidateRules } from "@/options/utils.ts";
 import type { ISearchSolution, ISearchSolutionMetadata, TSolutionKey } from "@/shared/types.ts";
 
 import SolutionLabel from "./SolutionLabel.vue";
@@ -47,14 +47,6 @@ const runtimeStore = useRuntimeStore();
 const solution = ref<ISearchSolutionMetadata>(initSolution());
 
 const nameRules = [formValidateRules.require()];
-
-function firstError(rules: ((v: unknown) => boolean | string)[], value: unknown): string | undefined {
-  for (const rule of rules) {
-    const result = rule(value);
-    if (result !== true) return typeof result === "string" ? result : String(result);
-  }
-  return undefined;
-}
 
 const nameError = computed(() => firstError(nameRules, solution.value.name));
 // 与迁移前 PtdForm 广播的「表单是否合法」语义一致：任一字段的 rules 未通过即为不合法

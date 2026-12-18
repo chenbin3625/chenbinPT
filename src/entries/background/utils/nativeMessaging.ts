@@ -1,5 +1,6 @@
 import { onMessage, sendMessage } from "@/messages.ts";
 import { setupOffscreenDocument } from "./offscreen.ts";
+import { isPlainObject as isPlainRecord } from "@/shared/plainObject.ts";
 import type { BridgeState, BridgeStatus } from "@/shared/types.ts";
 
 const NATIVE_HOST_NAME = "com.ptd.native";
@@ -188,14 +189,6 @@ function isBridgeParamValue(value: unknown, depth: number): boolean {
     return false;
   }
   return Object.values(value as Record<string, unknown>).every((item) => isBridgeParamValue(item, depth + 1));
-}
-
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) {
-    return false;
-  }
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
 }
 
 const ALLOWED_SITE_SEARCH_KEYS = new Set(["siteId", "keyword", "searchEntry", "autoDetectOfficialGroupFromTitle"]);

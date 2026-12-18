@@ -7,7 +7,7 @@
 import type { AxiosRequestConfig } from "axios";
 
 import { ETorrentStatus, type ISiteMetadata } from "../types";
-import { parseSizeString, rot13 } from "../utils";
+import { parseSizeString } from "../utils";
 import { CategoryInclbookmarked, CategoryIncldead, CategorySpstate, SchemaMetadata } from "../schemas/NexusPHP.ts";
 
 export const siteMetadata: ISiteMetadata = {

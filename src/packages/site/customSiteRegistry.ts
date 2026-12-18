@@ -61,10 +61,6 @@ export function registerCustomSite(def: ICustomSiteDefinitionLike): void {
   });
 }
 
-export function unregisterCustomSite(siteId: TSiteID): void {
-  customSiteMap.delete(siteId);
-}
-
 export function syncCustomSites(
   defs: Record<string, ICustomSiteDefinitionLike> | ReadonlyArray<ICustomSiteDefinitionLike> | undefined | null,
 ): void {

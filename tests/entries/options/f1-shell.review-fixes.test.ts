@@ -13,7 +13,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { createApp, defineComponent, h, nextTick, ref, watchEffect } from "vue";
+import { defineComponent, h, ref, watchEffect } from "vue";
 
 const { getDefinedSiteMetadataMock } = vi.hoisted(() => ({
   getDefinedSiteMetadataMock: vi.fn(async (siteId: string) => ({

@@ -372,7 +372,7 @@ export default class GazelleGames extends GazelleJSONAPI {
 
   public override async transformSearchPage(
     doc: torrentSearchResponse,
-    searchConfig: ISearchInput,
+    _searchConfig: ISearchInput,
   ): Promise<ITorrent[]> {
     // M-7：与父类 GazelleJSONAPI 的 E-3 守卫一致 —— API Key 失效 / 限流 / 账号停用时 GGn 返回
     // HTTP 200 + status: "failure"，静默当成「成功 + 0 结果」会把站点给出的原因丢掉。

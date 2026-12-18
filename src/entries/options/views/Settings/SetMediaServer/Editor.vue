@@ -6,7 +6,7 @@ import { useI18n } from "vue-i18n";
 import { getMediaServer, getMediaServerMetaData, IMediaServerMetadata } from "@ptd/mediaServer";
 
 import type { IMediaServerMetadata as IMediaServerConfig } from "@/shared/types.ts";
-import { formValidateRules, isInsecureAddress } from "@/options/utils.ts";
+import { firstError, formatDurationMmSs, formValidateRules, isInsecureAddress } from "@/options/utils.ts";
 
 import ConnectCheckButton from "@/options/components/ConnectCheckButton.vue";
 
@@ -24,25 +24,10 @@ const clientMeta = computedAsync<IMediaServerMetadata>(
   {} as IMediaServerMetadata,
 );
 
-function formatDurationMmSs(durationMs: number | undefined): string {
-  const totalSeconds = Math.max(0, Math.floor((Number.isFinite(durationMs) ? Number(durationMs) : 0) / 1000));
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-}
-
 // V-9：原先复用 `SetDownloader.editor.*` 的文案，于是媒体服务器对话框会显示
 // 「为这个**下载服务器**取个好记的名字」——术语与场景都不对。已补 `SetMediaServer.Editor.*` 专属文案。
 const nameRules = [formValidateRules.require(t("SetMediaServer.Editor.nameTip"))];
 const addressRules = [formValidateRules.url(t("SetMediaServer.Editor.addressTip"))];
-
-function firstError(rules: ((v: unknown) => boolean | string)[], value: unknown): string | undefined {
-  for (const rule of rules) {
-    const result = rule(value);
-    if (result !== true) return typeof result === "string" ? result : String(result);
-  }
-  return undefined;
-}
 
 const nameError = computed(() => firstError(nameRules, clientConfig.value?.name));
 const addressError = computed(() => firstError(addressRules, clientConfig.value?.address));

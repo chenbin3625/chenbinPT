@@ -377,7 +377,7 @@ export default class SunnyPT extends PrivateSite {
   protected override parseTorrentRowForTags(
     torrent: Partial<ITorrent>,
     row: ISunnyPtTorrent,
-    searchConfig: ISearchInput,
+    _searchConfig: ISearchInput,
   ): Partial<ITorrent> {
     // promotion 直接给的就是计费倍率：down 是下载计费比例（0 = 免费），up 是上传倍率
     if (row.promotion?.is_active) {

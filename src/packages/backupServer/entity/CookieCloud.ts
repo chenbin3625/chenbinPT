@@ -253,14 +253,14 @@ export default class CookieCloud extends AbstractBackupServer<CookieCloudConfig>
     return false;
   }
 
-  public async deleteFile(path: string): Promise<boolean> {
+  public async deleteFile(_path: string): Promise<boolean> {
     // C2-B-7：CookieCloud 不支持历史删除，语义是「把远端数据清空」。旧实现 `addFile("", { cookie: {} })`
     // 会写入一个多余的 `cookie` 字段，并在历史列表里留下 fileName 为空、time 缺失的幽灵条目。
     // 这里用一个空的合法备份对象覆盖：cookie_data 置空、ptd_data 为空、manifest 自带 time。
     return await this.addFile("", { cookies: {} });
   }
 
-  public async getFile(path: string): Promise<IBackupData> {
+  public async getFile(_path: string): Promise<IBackupData> {
     const cacheKey = this.fileCacheKey;
     const cached = CookieCloud.fileCache.get(cacheKey);
     if (cached && Date.now() - cached.createAt < CookieCloud.FILE_CACHE_TTL) {
@@ -350,7 +350,7 @@ export default class CookieCloud extends AbstractBackupServer<CookieCloudConfig>
     throw new Error("No data found");
   }
 
-  public async list(options: IBackupFileListOption = {}): Promise<IBackupFileInfo[]> {
+  public async list(_options: IBackupFileListOption = {}): Promise<IBackupFileInfo[]> {
     const list = [] as IBackupFileInfo[];
 
     // list() 与恢复流程共用同一份 getFile 结果（短 TTL），避免为读 manifest 再全量下载+解密一次

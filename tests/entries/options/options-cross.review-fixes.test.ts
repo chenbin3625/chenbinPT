@@ -12,9 +12,8 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, ref } from "vue";
 
-const { sendMessageMock, filterState, siteMetadataState } = vi.hoisted(() => ({
+const { sendMessageMock, siteMetadataState } = vi.hoisted(() => ({
   sendMessageMock: vi.fn(async (_type: string, _payload?: any): Promise<any> => undefined),
-  filterState: {} as Record<string, any>,
   siteMetadataState: { allAddedSiteMetadata: {} as Record<string, any> },
 }));
 
@@ -52,9 +51,6 @@ vi.mock("@/options/views/Overview/SearchEntity/utils/filter.ts", async () => {
     status: { required: [], exclude: [] },
     ...ranges,
   });
-
-  filterState.advanceItemPropsRef = advanceItemPropsRef;
-  filterState.advanceFilterDictRef = advanceFilterDictRef;
 
   return {
     tableCustomFilter: {
@@ -107,7 +103,6 @@ const t = i18nInstance.global.t;
 let BaseDeleteDialog: any;
 let MyClientView: any;
 let ActionTd: any;
-let SearchEntityAdvanceDialog: any;
 let timelineUtils: any;
 let EResultParseStatus: any;
 
@@ -116,8 +111,6 @@ beforeAll(async () => {
   BaseDeleteDialog = (await import("@/options/components/DeleteDialog.vue")).default;
   MyClientView = (await import("@/options/views/Overview/MyClient/Index.vue")).default;
   ActionTd = (await import("@/options/views/Overview/SearchEntity/ActionTd.vue")).default;
-  SearchEntityAdvanceDialog = (await import("@/options/views/Overview/SearchEntity/AdvanceFilterGenerateDialog.vue"))
-    .default;
   timelineUtils = await import("@/options/views/Overview/MyData/UserDataTimeline/utils.ts");
   ({ EResultParseStatus } = await import("@ptd/site"));
 });
@@ -379,40 +372,6 @@ describe("OPTIONSOVERVIEW-3 孪生：批量本地下载失败不再静默", () =
     } finally {
       view.unmount();
       snackbar.mockRestore();
-    }
-  });
-});
-
-// ── OPTIONSOVERVIEW-1 孪生：SearchEntity 高级筛选滑块 ───────────────────────
-
-describe("OPTIONSOVERVIEW-1 孪生：SearchEntity 高级筛选弹窗的 5 个滑块必须是 range", () => {
-  it("挂载后每个滑块渲染两个手柄，且元组没有被改写成标量", async () => {
-    const warnings: string[] = [];
-    const view = mountOptionsView(SearchEntityAdvanceDialog, {
-      props: { modelValue: true },
-      plugins: [
-        {
-          install: (app: any) => {
-            app.config.warnHandler = (msg: string) => warnings.push(String(msg));
-          },
-        },
-      ],
-    });
-
-    try {
-      await view.settle();
-      const handles = Array.from(document.querySelectorAll(".ant-modal .ant-slider-handle"));
-      // 5 个单值滑块只有 5 个手柄；缺 range 时拖动一次就把 [min,max] 改写成标量
-      expect(handles, "5 个 range 双滑块应渲染 10 个手柄").toHaveLength(10);
-      expect(warnings.join("\n")).not.toContain('Invalid prop: type check failed for prop "value"');
-
-      const dict = filterState.advanceFilterDictRef.value;
-      for (const key of ["time", "size", "seeders", "leechers", "completed"]) {
-        expect(Array.isArray(dict[key]), `${key} 应保持元组`).toBe(true);
-        expect(dict[key]).toHaveLength(2);
-      }
-    } finally {
-      view.unmount();
     }
   });
 });

@@ -1001,14 +1001,14 @@ function saveControl() {
               <div class="ptd-timeline-settings__label">{{ t("UserDataTimeline.controls.displayContent") }}</div>
               <div class="ptd-timeline-settings__subheading">{{ t("UserDataTimeline.controls.statsSection") }}</div>
               <div class="ptd-timeline-settings__field-grid">
-                <a-checkbox v-for="(v, key) in control.showField" :key="key" v-model:checked="control.showField[key]">
+                <a-checkbox v-for="(_, key) in control.showField" :key="key" v-model:checked="control.showField[key]">
                   {{ t("UserDataTimeline.field." + key) }}
                 </a-checkbox>
               </div>
               <div class="ptd-timeline-settings__subheading">{{ t("UserDataTimeline.controls.timelineSection") }}</div>
               <div class="ptd-timeline-settings__field-grid">
                 <a-checkbox
-                  v-for="(v, key) in control.showPerSiteField"
+                  v-for="(_, key) in control.showPerSiteField"
                   :key="key"
                   v-model:checked="control.showPerSiteField[key]"
                 >
@@ -1037,7 +1037,7 @@ function saveControl() {
           </div>
 
           <a-row :gutter="0" style="margin: 8px 0">
-            <a-col v-for="(site, siteId) in fixedLastUserInfo" :key="siteId" :span="12" :sm="8" style="padding: 0">
+            <a-col v-for="(_, siteId) in fixedLastUserInfo" :key="siteId" :span="12" :sm="8" style="padding: 0">
               <a-checkbox
                 :checked="selectedSites.includes(siteId)"
                 :disabled="!canThisSiteShow(siteId)"

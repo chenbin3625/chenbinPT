@@ -154,7 +154,7 @@ describe("SITECORE-2：Unit3D 用户信息页零命中不得报 success", () => 
     public doc: Document = makeDoc("");
     public requestCount = 0;
 
-    public override async request<T>(config?: any): Promise<any> {
+    public override async request<_T>(config?: any): Promise<any> {
       this.requestCount++;
       return {
         data: this.doc,
@@ -215,7 +215,7 @@ describe("SITECORE-2：Unit3D 用户信息页零命中不得报 success", () => 
 describe("AbstractPrivateSite 关键字段部分失配", () => {
   class TestPrivateSite extends PrivateSite {
     public doc = makeDoc("");
-    public override async request<T>(config?: any): Promise<any> {
+    public override async request<_T>(config?: any): Promise<any> {
       return { data: this.doc, status: 200, headers: {}, config, request: { responseURL: "https://site.example/" } };
     }
   }
@@ -254,7 +254,7 @@ describe("SITECORE-3：NexusPHP 可选用户信息步骤失败不得作废整次
       "https://pt.example.com/userdetails.php",
     );
 
-    public override async request<T>(config?: any): Promise<any> {
+    public override async request<_T>(config?: any): Promise<any> {
       return {
         data: this.doc,
         status: 200,
@@ -373,7 +373,7 @@ describe("SITECORE-5：Rartracker passkey 的实例级记忆", () => {
       return value;
     }
 
-    public override async request<T>(config?: any): Promise<any> {
+    public override async request<_T>(config?: any): Promise<any> {
       this.requestCount++;
       return { data: { user: { passkey: "" } }, status: 200, headers: {}, config };
     }
@@ -405,7 +405,7 @@ describe("SITECORE-5：Rartracker passkey 的实例级记忆", () => {
     class FlakyRartracker extends TestRartracker {
       public failures = 1;
 
-      public override async request<T>(config?: any): Promise<any> {
+      public override async request<_T>(config?: any): Promise<any> {
         if (this.failures-- > 0) {
           this.requestCount++;
           throw new NetworkError("Network Error: /api/v1/status timeout");

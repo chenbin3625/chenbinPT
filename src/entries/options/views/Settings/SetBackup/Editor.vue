@@ -9,7 +9,7 @@ import type { IBackupRetention } from "@ptd/backupServer";
 import { DEFAULT_BACKUP_RETENTION_SAMPLE_RULES, hasBackupRetentionToApply } from "@ptd/backupServer/utils.ts";
 
 import { BackupFields, type IBackupServerMetadata } from "@/shared/types.ts";
-import { formValidateRules } from "@/options/utils.ts";
+import { firstError, formValidateRules } from "@/options/utils.ts";
 import { useConfigStore } from "@/options/stores/config.ts";
 
 import ConnectCheckButton from "@/options/components/ConnectCheckButton.vue";
@@ -255,14 +255,6 @@ const clientMeta = computedAsync<IBackupMetadata<any>>(
 );
 
 const nameRules = [formValidateRules.require(t("SetBackup.Editor.nameTip"))];
-
-function firstError(rules: ((v: unknown) => boolean | string)[], value: unknown): string | undefined {
-  for (const rule of rules) {
-    const result = rule(value);
-    if (result !== true) return typeof result === "string" ? result : String(result);
-  }
-  return undefined;
-}
 
 const nameError = computed(() => firstError(nameRules, clientConfig.value?.name));
 

@@ -13,7 +13,6 @@ import {
   TorrentClientConfig,
   TorrentClientMetaData,
   CTorrentState,
-  TorrentClientStatus,
   CAddTorrentResult,
   CTorrentFile,
   CTorrentFileSelection,

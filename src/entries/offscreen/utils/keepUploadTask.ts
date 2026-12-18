@@ -140,15 +140,3 @@ export async function clearKeepUploadTasks(): Promise<void> {
 }
 
 onMessage("clearKeepUploadTasks", clearKeepUploadTasks);
-
-/**
- * 生成唯一ID
- */
-export function generateKeepUploadTaskId(): TKeepUploadTaskKey {
-  // 优先用强随机（offscreen 有 crypto）；不可用时回落到旧实现。
-  const suffix =
-    typeof globalThis.crypto?.randomUUID === "function"
-      ? globalThis.crypto.randomUUID()
-      : Math.random().toString(36).slice(2, 11);
-  return `${Date.now()}-${suffix}`;
-}

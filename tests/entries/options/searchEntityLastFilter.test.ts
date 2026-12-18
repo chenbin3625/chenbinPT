@@ -115,7 +115,7 @@ describe("V-5：恢复完成后才初始化筛选词", () => {
   });
 
   it("恢复本身不会回声写入 lastSearchFilter", async () => {
-    const filter = await loadFilter();
+    await loadFilter();
     mocks.state.lastSearchFilter = "tags:uhd";
     await finishStoreRestore();
 

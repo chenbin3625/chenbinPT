@@ -22,12 +22,6 @@ export type TSupportSocialSitePageParser = (
   | Promise<ISocialSitePageInformation | ISocialSitePageInformation[]>;
 export type TSupportSocialSitePageParserMatches = Array<[TUrlPattern, TSupportSocialSitePageParser]>;
 
-export type TSupportSocialSiteUrlPattern = Record<TSupportSocialSite, TSupportSocialSitePageParserMatches>;
-
-export interface ISocialSiteMetadata {
-  site: TSupportSocialSite;
-}
-
 export interface ISocialInformation extends Omit<ISocialSitePageInformation, "titles"> {
   title: string;
   poster?: string; // 海报图

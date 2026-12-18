@@ -3,7 +3,7 @@
 import type { AxiosRequestConfig } from "axios";
 // P1-4：这里全部是类型引用，统一为 import type，并从具体模块（而非 ../utils 桶）引入，
 // 避免 types 层通过桶文件反向依赖整个 utils 运行时图。
-import type { TSiteID, TSiteHost, TSiteUrl, TSiteFullUrl, TPatterns } from "./base";
+import type { TSiteID, TSiteUrl, TSiteFullUrl, TPatterns } from "./base";
 import type { ITorrent } from "./torrent";
 import type { ILevelRequirement, IUserInfo } from "./userinfo";
 import type { IElementQuery, ISearchCategories, ISearchConfig, ISearchEntryRequestConfig } from "./search";

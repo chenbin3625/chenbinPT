@@ -285,7 +285,7 @@ describe("alarms：刷新锁续租与等待兜底（L-3 / B-12）", () => {
     });
 
     const defaultImpl = defaultStoragePathCachedImpl();
-    mocks.getExtStoragePathCached.mockImplementation(async (key: string, path: unknown, defaultValue?: unknown) => {
+    mocks.getExtStoragePathCached.mockImplementation(async (key: string, path: unknown, _defaultValue?: unknown) => {
       if (key === "metadata" && path === "sites") {
         return sites;
       }

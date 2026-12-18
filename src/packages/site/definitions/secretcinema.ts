@@ -2,13 +2,7 @@
  * @JackettDefinitions https://github.com/Jackett/Jackett/blob/master/src/Jackett.Common/Indexers/Definitions/SecretCinema.cs
  */
 import type { ISiteMetadata, ITorrent, IUserInfo, ISearchInput } from "../types";
-import {
-  parseTimeWithZone,
-  parseSizeString,
-  definedFilters,
-  extractContent,
-  buildCategoryOptionsFromList,
-} from "../utils";
+import { parseTimeWithZone, definedFilters, extractContent, buildCategoryOptionsFromList } from "../utils";
 import { selectElements } from "../utils/selector";
 import GazelleJSONAPI, {
   SchemaMetadata,

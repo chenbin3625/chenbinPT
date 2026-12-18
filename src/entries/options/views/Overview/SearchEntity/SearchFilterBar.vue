@@ -53,7 +53,6 @@ const fields: FilterField[] = [
   "completed",
   "status",
 ];
-const rangeFields: RangeField[] = ["size", "seeders", "leechers", "completed"];
 const datePresets: DatePreset[] = ["today", "last7", "week", "month", "year"];
 const gib = 1024 ** 3;
 const sizeThresholds = [gib, 5 * gib, 10 * gib, 50 * gib];

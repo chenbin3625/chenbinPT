@@ -68,7 +68,7 @@ describe("Bug 2：NexusPHP 维护提示表不会将已有做种数清零", () =>
         return this.seedingAjaxHtml;
       }
 
-      public override async request<T>(config: any): Promise<any> {
+      public override async request<_T>(config: any): Promise<any> {
         const url = String(config?.url ?? "");
         if (url.includes("index.php")) {
           return {
@@ -149,7 +149,7 @@ describe("Bug 3：Unit3D 切换账号后不再沿用旧快照用户名", () => {
 
     const requestedUrls: string[] = [];
     class SwitchAccountUnit3D extends Unit3D {
-      public override async request<T>(config: any): Promise<any> {
+      public override async request<_T>(config: any): Promise<any> {
         const url = String(config?.url ?? "");
         requestedUrls.push(url);
         if (url === "/") {

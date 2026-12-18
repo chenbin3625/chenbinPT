@@ -260,7 +260,6 @@ describe("N3/N4：批量操作求交与整表加载失败提示", () => {
 
   it("N3：批量删除/重下只保留当前可见的选中项", async () => {
     const { pickVisibleDownloadHistoryIds } = await import("@/options/views/Overview/DownloadHistory/utils.ts");
-    const visible = [{ id: "keep-1" }, { id: "keep-2" }] as any;
     expect(pickVisibleDownloadHistoryIds([1, 3, 2], [{ id: 1 }, { id: 2 }] as any)).toEqual([1, 2]);
     expect(pickVisibleDownloadHistoryIds([3], [{ id: 1 }, { id: 2 }] as any)).toEqual([]);
   });

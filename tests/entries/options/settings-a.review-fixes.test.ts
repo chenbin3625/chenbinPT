@@ -7,7 +7,7 @@
  * OPTIONSSETTINGS-8：必填提示走 i18n（键存在时不再渲染英文硬编码 "Item is required"）
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick, provide, ref } from "vue";
+import { defineComponent, h, provide, ref } from "vue";
 
 import { mountOptionsView, prepareOptionsPinia } from "../../helpers/optionsView.ts";
 

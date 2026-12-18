@@ -444,7 +444,7 @@ export default class BittorrentSite {
    * 登录检查方法，对于公开站点，该方法一定直接返回 True
    * @param raw
    */
-  protected loggedCheck(raw: AxiosResponse): boolean {
+  protected loggedCheck(_raw: AxiosResponse): boolean {
     return true;
   }
 
@@ -1129,7 +1129,7 @@ export default class BittorrentSite {
     // 每次页面解析开始时重建行级选择器缓存
     this.resetRowElementQueryCache();
 
-    const { searchEntry, requestConfig } = searchConfig;
+    const { searchEntry } = searchConfig;
     if (!searchEntry!.selectors?.rows) {
       throw Error("列表选择器未定义");
     }
@@ -1387,8 +1387,8 @@ export default class BittorrentSite {
    */
   protected fixParsedTorrent(
     torrent: ITorrent,
-    row: Element | Document | object,
-    searchConfig: ISearchInput,
+    _row: Element | Document | object,
+    _searchConfig: ISearchInput,
   ): ITorrent {
     return torrent;
   }

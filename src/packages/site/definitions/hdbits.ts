@@ -373,7 +373,7 @@ export default class HDBits extends PrivateSite {
   protected parseTorrentRowForLink(
     torrent: Partial<ITorrent>,
     row: IHDBitsRawTorrent,
-    searchConfig: ISearchInput,
+    _searchConfig: ISearchInput,
   ): Partial<ITorrent> {
     torrent.link = `/download.php/${encodeURIComponent(row.filename ?? "")}?id=${encodeURIComponent(String(row.id))}&passkey=${encodeURIComponent(this.userConfig.inputSetting?.passkey ?? "")}`;
     return torrent;
@@ -382,7 +382,7 @@ export default class HDBits extends PrivateSite {
   protected override parseTorrentRowForTags(
     torrent: Partial<ITorrent>,
     row: IHDBitsRawTorrent,
-    searchConfig: ISearchInput,
+    _searchConfig: ISearchInput,
   ): Partial<ITorrent> {
     const tags: ITorrent["tags"] = [];
     const { type_category = -1, type_medium = -1, type_origin = -1, freeleech = "no" } = row;

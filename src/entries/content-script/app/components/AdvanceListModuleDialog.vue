@@ -15,6 +15,7 @@ import { ETorrentStatus, ITorrent } from "@ptd/site";
 import type { DataTableHeader } from "@/options/types/dataTable.ts";
 
 import { formatDate, formatSize } from "@/options/utils.ts";
+import { mapWithConcurrency } from "@/shared/concurrency.ts";
 import { sendMessage } from "@/messages.ts";
 import { useConfigStore } from "@/options/stores/config.ts";
 import { useRuntimeStore } from "@/options/stores/runtime.ts";
@@ -185,31 +186,6 @@ const rowSelection = computed(() => ({
 }));
 
 const localDownloadMultiStatus = ref<boolean>(false);
-
-/**
- * 以有限并发执行任务并保留每一项的 settle 结果。
- * 批量下载/复制不能因为一条失败就丢弃其余已成功的结果（Promise.all 的全有或全无）。
- */
-async function mapWithConcurrency<T, R>(
-  items: T[],
-  limit: number,
-  worker: (item: T) => Promise<R>,
-): Promise<PromiseSettledResult<R>[]> {
-  const results: PromiseSettledResult<R>[] = new Array(items.length);
-  let cursor = 0;
-  const run = async () => {
-    while (cursor < items.length) {
-      const index = cursor++;
-      try {
-        results[index] = { status: "fulfilled", value: await worker(items[index]!) };
-      } catch (reason) {
-        results[index] = { status: "rejected", reason };
-      }
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, () => run()));
-  return results;
-}
 
 async function handleLocalDownloadMulti() {
   localDownloadMultiStatus.value = true;

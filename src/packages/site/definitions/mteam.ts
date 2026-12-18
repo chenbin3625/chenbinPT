@@ -769,7 +769,7 @@ export default class MTeam extends PrivateSite {
   protected override parseTorrentRowForTags(
     torrent: Partial<ITorrent>,
     row: IMTeamRawTorrent,
-    searchConfig: ISearchInput,
+    _searchConfig: ISearchInput,
   ): Partial<ITorrent> {
     // 优先处理全站促销规则（Jackett 只读 status.discount，这里保留本站既有的 promotionRule 优先级）
     let factors: { download: number; upload: number };

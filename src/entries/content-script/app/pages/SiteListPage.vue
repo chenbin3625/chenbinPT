@@ -13,6 +13,7 @@ import {
 import { type ITorrent } from "@ptd/site";
 
 import { sendMessage } from "@/messages.ts";
+import { mapWithConcurrency } from "@/shared/concurrency.ts";
 import { useRuntimeStore } from "@/options/stores/runtime.ts";
 import { useMetadataStore } from "@/options/stores/metadata.ts";
 
@@ -98,31 +99,6 @@ async function handleLocalDownloadMulti() {
 }
 
 const linkCopyMultiStatus = ref<boolean>(false);
-
-/**
- * 以有限并发执行任务并保留每一项的 settle 结果。
- * 批量复制/下载不能因为一条失败就丢弃其余已成功的结果（Promise.all 的全有或全无）。
- */
-async function mapWithConcurrency<T, R>(
-  items: T[],
-  limit: number,
-  worker: (item: T) => Promise<R>,
-): Promise<PromiseSettledResult<R>[]> {
-  const results: PromiseSettledResult<R>[] = new Array(items.length);
-  let cursor = 0;
-  const run = async () => {
-    while (cursor < items.length) {
-      const index = cursor++;
-      try {
-        results[index] = { status: "fulfilled", value: await worker(items[index]!) };
-      } catch (reason) {
-        results[index] = { status: "rejected", reason };
-      }
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, () => run()));
-  return results;
-}
 
 async function handleLinkCopyMulti() {
   linkCopyMultiStatus.value = true;

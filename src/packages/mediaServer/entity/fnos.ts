@@ -13,6 +13,7 @@ import axios, { AxiosError, AxiosResponse } from "axios";
 import { EResultParseStatus } from "@ptd/site";
 import { mapWithConcurrency } from "@ptd/site/utils/helper.ts";
 import { blobToDataUrl, createOverviewAccumulator } from "../utils.ts";
+import { sleep } from "~/helper.ts";
 import { md5 } from "@noble/hashes/legacy.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
@@ -182,10 +183,6 @@ function getYear(date?: string): number | undefined {
 /** 六位随机数：同时用于 authx 的 nonce 与 POST 请求体的防重放字段 */
 function randomNonce(): string {
   return String(Math.floor(Math.random() * 900000) + 100000);
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /** 访问码需要按 UTF-8 编码后再做 Base64（影视 Electron 客户端的契约） */

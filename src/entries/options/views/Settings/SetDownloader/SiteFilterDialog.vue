@@ -32,7 +32,7 @@ const excludedSites = ref<string[]>([]);
 
 const addedSites = computed(() =>
   Object.entries(metadataStore.sites)
-    .filter(([id, site]) => (configStore.contentScript.allowExceptionSites ? (site.allowContentScript ?? true) : true))
+    .filter(([, site]) => (configStore.contentScript.allowExceptionSites ? (site.allowContentScript ?? true) : true))
     .map(([id]) => ({ id, name: metadataStore.siteNameMap[id] ?? id }))
     .sort((a, b) => a.name.localeCompare(b.name)),
 );

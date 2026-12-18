@@ -14,7 +14,7 @@ describe("mapWithConcurrency", () => {
     const resolvers: Array<(value: string) => void> = [];
     const started: number[] = [];
 
-    const promise = mapWithConcurrency([0, 1, 2], 3, (item, index) => {
+    const promise = mapWithConcurrency([0, 1, 2], 3, (_item, index) => {
       started.push(index);
       return new Promise<string>((resolve) => {
         resolvers[index] = resolve;

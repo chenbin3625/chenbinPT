@@ -283,7 +283,7 @@ export default class TorznabSite extends BittorrentSite {
   protected override fixParsedTorrent(
     torrent: ITorrent,
     row: Element | Document | object,
-    searchConfig: ISearchInput,
+    _searchConfig: ISearchInput,
   ): ITorrent {
     // infohash 是规范的**可选**扩展属性：缺失时从 magneturl / 下载链接里的 magnet 反推，
     // 这样「只给 magnet 不给 infohash」的 indexer 也能拿到 infoHash（供 magnet 拼装 / 去重）。

@@ -8,7 +8,7 @@ import type { timezoneOffset, TSiteID, ISiteMetadata, TSiteUrl } from "@ptd/site
 import { resolveColor } from "@/shared/colors.ts";
 import { useMetadataStore } from "@/options/stores/metadata.ts";
 import { useRuntimeStore } from "@/options/stores/runtime.ts";
-import { formValidateRules } from "@/options/utils.ts";
+import { firstError, formatDurationMmSs, formValidateRules } from "@/options/utils.ts";
 import { toMerged } from "es-toolkit";
 
 import { useStoredSiteUserConfig } from "./injectionKeys.ts";
@@ -59,13 +59,6 @@ function toggleInputSettingReveal(name: string) {
   revealedInputSettings.value = next;
 }
 
-function formatDurationMmSs(durationMs: number | undefined): string {
-  const totalSeconds = Math.max(0, Math.floor((durationMs ?? 0) / 1000));
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-}
-
 function loadErrorMessage(id?: TSiteID): string {
   if (te("SetSite.editor.loadFailed")) {
     return t("SetSite.editor.loadFailed", { site: id ?? "" });
@@ -78,14 +71,6 @@ const siteNameOptions = computed(() =>
 );
 const groupOptions = computed(() => (siteMetaData.value.tags ?? []).map((value) => ({ value })));
 const timeZoneOptions = computed(() => timeZone.map((item) => ({ label: item.title, value: item.value })));
-
-function firstError(rules: ((v: unknown) => boolean | string)[], value: unknown): string | undefined {
-  for (const rule of rules) {
-    const result = rule(value);
-    if (result !== true) return typeof result === "string" ? result : String(result);
-  }
-  return undefined;
-}
 
 const nameError = computed(() => firstError([formValidateRules.require()], siteName.value));
 // F2-Low-07：`formValidateRules.require` 用 `!!v` 判断，排序号 0 会被误判为「未填写」。

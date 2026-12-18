@@ -123,7 +123,6 @@ describe("搜索解析的相对链接补全", () => {
 
   it("getSearchResult 生产路径（request 不回写 baseURL）解析成功并返回绝对链接", async () => {
     const site = makeSite();
-    const requestConfig = productionRequestConfig();
     const doc = makeDoc();
 
     // 模拟 request()：返回的 response.config 带 baseURL（真实 axios 行为）；原 requestConfig 保持不变

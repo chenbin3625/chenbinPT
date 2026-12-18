@@ -27,7 +27,7 @@ const LOCALES: Array<[string, Record<string, any>]> = [
   ["zh_CN", zh_CN],
 ];
 
-/** 展平成 `a.b.c -> 叶子值`；数组叶子（如 SetSite.index.settingNote）原样保留。 */
+/** 展平成 `a.b.c -> 叶子值`；数组叶子原样保留。 */
 function flattenMessages(messages: Record<string, any>, prefix = ""): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(messages)) {
@@ -161,7 +161,7 @@ for (const [locale, messages] of LOCALES) {
     it("每一条消息都能被 t() 解析且不回退成 key（零异常）", () => {
       const failures: string[] = [];
       for (const [key, value] of Object.entries(flat)) {
-        // 数组叶子是既有数据形态（SetSite.index.settingNote），vue-i18n 不编译数组，跳过
+        // 数组叶子是既有数据形态，vue-i18n 不编译数组，跳过
         if (Array.isArray(value)) continue;
         try {
           const text = runtime.global.t(key);

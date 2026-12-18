@@ -70,14 +70,6 @@ export interface IFluxTorrentListItem {
   sticky?: boolean;
 }
 
-export interface IFluxTorrentList {
-  page?: number;
-  page_size?: number;
-  total_estimate?: number;
-  has_more?: boolean;
-  items?: IFluxTorrentListItem[];
-}
-
 export interface IFluxTorrentUser {
   id: number;
   username: string;

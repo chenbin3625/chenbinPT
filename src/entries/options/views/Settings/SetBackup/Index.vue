@@ -20,7 +20,7 @@ import { hasBackupRetentionToApply } from "@ptd/backupServer/utils.ts";
 import { useMetadataStore } from "@/options/stores/metadata.ts";
 import { useRuntimeStore } from "@/options/stores/runtime.ts";
 import { useConfigStore } from "@/options/stores/config.ts";
-import { formatDate, formatDateTimeForTable } from "@/options/utils.ts";
+import { formatDateTimeForTable } from "@/options/utils.ts";
 import {
   applyTableActionColumn,
   useTableActionColumnLayout,

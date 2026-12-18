@@ -14,6 +14,7 @@ import AbstractBackupServer from "@ptd/backupServer/AbstractBackupServer.ts";
 import { onMessage, sendMessage } from "@/messages.ts";
 import type { IExtensionStorageSchema, TExtensionStorageKey } from "@/storage.ts";
 import { BackupFields } from "@/shared/types.ts";
+import { isRecord as isPlainObject } from "@/shared/plainObject.ts";
 import type {
   IRestoreOptions,
   IRestoreReport,
@@ -341,11 +342,6 @@ onMessage("exportBackupData", async ({ data: { backupServerId, backupFields } })
  * 就是它），因此不能只留在 offscreen 侧；这里只做转发，保持既有导入方不受影响。
  */
 export type { IRestoreReport };
-
-/** 只认「非 null、非数组的对象」，用于校验来自备份文件（不可信）的结构 */
-function isPlainObject(value: unknown): value is Record<string, any> {
-  return !!value && typeof value === "object" && !Array.isArray(value);
-}
 
 /** 协议里定义过的备份字段名（`BackupFields` 的运行时集合，用于把不可信字符串收窄成 `TBackupFields`） */
 const BACKUP_FIELD_SET = new Set<string>(BackupFields);

@@ -7,6 +7,7 @@ import { usePreferredDark } from "@vueuse/core";
 
 import type { IConfigPiniaStorageSchema, supportThemeType } from "@/shared/types.ts";
 import { DEFAULT_UPDATE_CHECK_CONFIG, UPDATE_CHECK_INTERVAL_OPTIONS } from "@/shared/updateCheck.ts";
+import { isContentScriptStorageContext } from "@/shared/storageContext.ts";
 import { sendMessage } from "@/messages.ts";
 
 // 注意：不要在这里 import "./metadata.ts" —— 会与 metadata.ts → config.ts 形成运行时循环依赖。
@@ -31,23 +32,6 @@ export const defaultTimelineTextColor = "#FFFFFF";
  * 这里收成模块级单例：应用生命周期内只需要一个。
  */
 const preferredDark = usePreferredDark();
-
-function isContentScriptStorageContext(): boolean {
-  try {
-    const runtimeId = globalThis.chrome?.runtime?.id;
-    const href = globalThis.location?.href;
-    if (!runtimeId || typeof href !== "string") {
-      return false;
-    }
-    const extensionBase = globalThis.chrome?.runtime?.getURL?.("");
-    if (extensionBase && href.startsWith(extensionBase)) {
-      return false;
-    }
-    return /^(https?|file):/.test(globalThis.location?.protocol ?? "");
-  } catch {
-    return false;
-  }
-}
 
 export const useConfigStore = defineStore("config", {
   persistWebExt: {
@@ -469,7 +453,7 @@ export const useConfigStore = defineStore("config", {
       }
     },
 
-    getUserNames(state) {
+    getUserNames() {
       // 这里只读 metadata store 的 lastUserInfo，通过 bridge 惰性获取以避免循环依赖。
       // bridge 未注册（metadata.ts 从未被求值）时 lastUserInfo 必然为空，返回空结果即可，
       // 与真实情况一致，因此对调用方而言 getUserNames 的语义/用法完全不变。

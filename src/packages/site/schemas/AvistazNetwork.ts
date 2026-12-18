@@ -843,7 +843,7 @@ export default class AvistazNetwork extends PrivateSite {
   }
 
   // 使用 retrieveRuntimeSettings 作为中间存储，存储 `token` 以及 `expiry` 降低授权频率
-  public async getAuthToken(lastUserInfo: Partial<IUserInfo> = {}): Promise<string> {
+  public async getAuthToken(_lastUserInfo: Partial<IUserInfo> = {}): Promise<string> {
     const currentTime = Math.floor(Date.now() / 1000); // 当前时间戳，单位为秒
 
     // 1. 判断 runtimeSettings 获取存储的 token 和 expiry
@@ -902,7 +902,7 @@ export default class AvistazNetwork extends PrivateSite {
   protected override parseTorrentRowForTags(
     torrent: Partial<ITorrent>,
     row: IAvzNetRawTorrent,
-    searchConfig: ISearchInput,
+    _searchConfig: ISearchInput,
   ): Partial<ITorrent> {
     const tags: ITorrentTag[] = [];
 

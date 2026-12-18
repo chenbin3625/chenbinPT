@@ -285,7 +285,7 @@ export default class Zhuque extends PrivateSite {
   protected override parseTorrentRowForTags(
     torrent: Partial<ITorrent>,
     row: Element | Document | object,
-    searchConfig: ISearchInput,
+    _searchConfig: ISearchInput,
   ): Partial<ITorrent> {
     const tags: ITorrentTag[] = [];
 

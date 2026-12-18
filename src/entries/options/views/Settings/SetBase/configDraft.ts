@@ -2,6 +2,7 @@ import { cloneDeep, isEqual } from "es-toolkit";
 import { inject, provide, ref, type InjectionKey, type Ref } from "vue";
 
 import type { IConfigPiniaStorageSchema } from "@/shared/types.ts";
+import { isRecord as isPlainRecord } from "@/shared/plainObject.ts";
 import { useConfigStore } from "@/options/stores/config.ts";
 
 /**
@@ -54,10 +55,6 @@ export function createSetBaseConfigDraft(state: object): TSetBaseConfigDraft["va
     (draft as Record<string, unknown>)[key] = cloneDeep(stateRecord[key]);
   }
   return draft;
-}
-
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /**

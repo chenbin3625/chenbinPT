@@ -7,7 +7,7 @@ import { useI18n } from "vue-i18n";
 import { type IDownloaderMetadata } from "@/shared/types.ts";
 
 import { getDownloader, getDownloaderMetaData, TorrentClientMetaData } from "@ptd/downloader";
-import { formValidateRules, isInsecureAddress } from "@/options/utils.ts";
+import { firstError, formatDurationMmSs, formValidateRules, isInsecureAddress } from "@/options/utils.ts";
 
 import ConnectCheckButton from "@/options/components/ConnectCheckButton.vue";
 
@@ -26,13 +26,6 @@ const clientMeta = computedAsync<TorrentClientMetaData>(
 
 const showPassword = ref<boolean>(false);
 
-function formatDurationMmSs(durationMs: number | undefined): string {
-  const totalSeconds = Math.max(0, Math.floor((Number.isFinite(durationMs) ? Number(durationMs) : 0) / 1000));
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-}
-
 const nameRules = [formValidateRules.require(t("SetDownloader.editor.nameTip"))];
 const addressRules = [formValidateRules.url(t("SetDownloader.editor.addressTip"))];
 // F2-Low-07：`formValidateRules.require` 用 `!!v` 判断，排序号 0 会被判成「未填写」。
@@ -42,14 +35,6 @@ const sortIndexRequiredRule = (v: unknown): boolean | string =>
   (v !== undefined && v !== null && v !== "") ||
   t("common.form.required");
 const sortIndexRules = [sortIndexRequiredRule];
-
-function firstError(rules: ((v: unknown) => boolean | string)[], value: unknown): string | undefined {
-  for (const rule of rules) {
-    const result = rule(value);
-    if (result !== true) return typeof result === "string" ? result : String(result);
-  }
-  return undefined;
-}
 
 const nameError = computed(() => firstError(nameRules, clientConfig.value?.name));
 const addressError = computed(() => firstError(addressRules, clientConfig.value?.address));

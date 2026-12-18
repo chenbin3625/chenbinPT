@@ -3,7 +3,6 @@
 // P1-4：EResultParseStatus 在本文件仅作为类型使用（status: EResultParseStatus），
 // 统一收敛为 import type，避免 types 层产生多余的运行时依赖边。
 import type { TSiteID, EResultParseStatus } from "./base";
-import type { ITorrent } from "./torrent";
 import type { isoDuration } from "../utils/datetime";
 import type { TSize } from "../utils/filesize";
 
@@ -127,11 +126,4 @@ export interface IUserInfo extends Omit<IImplicitUserInfo, "interval"> {
   seedingSize?: number; // 做种量
 
   [key: string]: any; // 其他信息
-}
-
-export type IUserSeedingTorrent = Pick<ITorrent, "id" | "size" | "progress" | "status">;
-
-export interface IUserSeedingInfo {
-  torrents: IUserSeedingTorrent[]; // 只有 id 和 size 的种子信息
-  updateAt: number; // 更新时间
 }

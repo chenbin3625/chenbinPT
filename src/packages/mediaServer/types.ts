@@ -2,7 +2,6 @@ import { AxiosRequestConfig } from "axios";
 import { EResultParseStatus } from "@ptd/site";
 
 export type IMediaServerId = string;
-export type TAuthType = "user" | "apikey";
 
 export interface IMediaServerBaseConfig {
   // 系统使用这个信息判断并生成唯一的客户端

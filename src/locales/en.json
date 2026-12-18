@@ -21,7 +21,6 @@
     "pollingError": "Failed to refresh download status. Some tasks may not update automatically.",
     "reDownload": "Re-download",
     "refresh": "Refresh download history list",
-    "searchTorrent": "Search this torrent across all sites",
     "status": {
       "completed": "Completed",
       "downloading": "Downloading",
@@ -51,7 +50,6 @@
     "deleteSelectedConfirm": "Confirm deleting {count} selected reseed tasks?",
     "deleteSuccess": "Deleted successfully",
     "downloaderNotFound": "Downloader not found",
-    "editSavePath": "Edit save path",
     "emptyNotice": "No reseed tasks yet. Select torrents from search results and click reseed check button.",
     "leechers": "Leechers: ",
     "qBittorrentLegacyFails": "qBittorrent rejected the torrent, but its legacy Web API returned no details; check for a duplicate torrent, validate the save path or category, and review the qBittorrent logs",
@@ -60,12 +58,10 @@
     "sendAllTorrents": "Send all torrents",
     "sendBaseTorrent": "Send base torrent",
     "sendConfirm": "Confirm sending {count} torrents to downloader?",
-    "sendError": "Send failed",
     "sendOtherTorrents": "Send other torrents",
     "sendSingleError": "Failed to send",
     "sendSingleErrorWithReason": "Failed to send: {reason}",
     "sendSingleSuccess": "Sent",
-    "sendSuccess": "Sent successfully",
     "sendSummary": "Sending complete",
     "setAsBaseTorrent": "Set as base torrent",
     "setBaseError": "Failed to set as base torrent",
@@ -78,8 +74,6 @@
       "title": "Title"
     },
     "torrentCount": "Torrents: ",
-    "updateError": "Update failed",
-    "updateSuccess": "Updated successfully",
     "warning": {
       "item1": "Please confirm that the download client has disabled 'auto start download' option before reseeding.",
       "item2": "The assistant only performs simple verification on torrent files, reseeding success is not guaranteed!",
@@ -168,9 +162,7 @@
       "detail": "Details",
       "moveQueueSuccess": "Moved {count} torrent(s) in queue",
       "pause": "Pause",
-      "pauseError": "Failed to pause",
       "pauseSelectedSuccess": "Paused {count} torrent(s)",
-      "pauseSuccess": "Paused successfully",
       "queue": "Queue Position",
       "queueBottom": "Move to Bottom",
       "queueDown": "Move Down",
@@ -179,9 +171,7 @@
       "recheck": "Recheck",
       "recheckSelectedSuccess": "Rechecked {count} torrent(s)",
       "resume": "Resume",
-      "resumeError": "Failed to resume",
       "resumeSelectedSuccess": "Resumed {count} torrent(s)",
-      "resumeSuccess": "Resumed successfully",
       "viewRaw": "View Raw",
       "reannounce": "Reannounce",
       "reannounceSuccess": "Sent reannounce for {count} torrent(s)",
@@ -190,7 +180,6 @@
     "autoRefresh": {
       "btnTitle": "Auto-Refresh",
       "clientSuspended": "{name} failed 3 times in a row. Auto-refresh suspended. Click the chip to resume.",
-      "downloaderFilter": "Downloader Filter",
       "intervalLabel": "Refresh interval",
       "intervalUnit": "seconds (0 = off)",
       "resumeDownloader": "Resume auto-refresh for this downloader",
@@ -225,7 +214,6 @@
       "fileColumnProgress": "Progress",
       "fileColumnSize": "Size",
       "fileTitle": "Files",
-      "fileUnsupported": "This downloader does not support file management",
       "noFiles": "No files",
       "noPeers": "No peer connections",
       "noTrackers": "This downloader does not support fetching trackers or has no trackers",
@@ -238,7 +226,6 @@
       "peersColumnProgress": "Progress",
       "peersColumnUploadSpeed": "UL",
       "peersTitle": "Peers",
-      "peersUnsupported": "This downloader does not support viewing peers",
       "priorityHighest": "Highest",
       "priorityHigh": "High",
       "priorityLow": "Low",
@@ -255,7 +242,6 @@
       "trackerColumnTier": "Tier",
       "trackerColumnUrl": "URL",
       "trackers": "Trackers",
-      "trackerUnsupported": "This downloader does not support tracker management",
       "updateFilePriorityFailure": "Failed to update file priority",
       "updateFilePrioritySuccess": "File priority updated"
     },
@@ -278,7 +264,6 @@
       "modeUrl": "Link / Magnet",
       "navBtn": "Push to Downloader",
       "title": "Push to Downloader",
-      "urlInputHint": "One URL or magnet link per line",
       "urlInputLabel": "URLs / Magnet Links"
     },
     "recheckSelected": "Recheck",
@@ -441,9 +426,7 @@
       "filter": {
         "clear": "Clear filters",
         "failed": "Refresh failed",
-        "lastUpdateError": "Last update error",
         "stale": "Not updated today",
-        "todayNotUpdated": "Not updated today",
         "unread": "Unread",
         "unreadMessage": "Unread messages",
         "inactive": "Inactivity Risk"
@@ -452,7 +435,6 @@
       "flushCancel": "Refresh canceled",
       "flushFiltered": "Refresh filtered ({0})",
       "flushQueueCancelled": "Refresh cancelled (completed {done} / {total})",
-      "flushSelectSite": "Refresh selected",
       "flushSelected": "Refresh selected ({0})",
       "flushSiteFailed": "Failed to refresh user info for site [{site}]",
       "joinTimeFormat": "Display join time",
@@ -465,10 +447,8 @@
       "multiOpen": "Open in batch",
       "noRefreshTarget": "No site available to refresh",
       "noSiteSelectedCancelOpen": "No site to open",
-      "noSiteSelectedCancelRefresh": "No site selected, refresh cancelled",
       "noSiteSelectedOpenAll": "No site selected, opening all sites by default",
       "noSiteSelectedOpenFiltered": "No site selected, opening the {0} sites in the current filtered result",
-      "noSiteSelectedRefreshAll": "No site selected, refreshing all sites by default",
       "normalizeLevelName": "Use Site-defined Level Name",
       "onlyShowUserLevelRequirement": "Only show the upgrade queue in level requirements",
       "searchPlaceholder": "Search site / username, or use site:, status: filters",
@@ -486,7 +466,6 @@
       "showUserName": "Show Username",
       "simplifyBonusNumbers": "Simplify Bonus Numbers",
       "siteCategory": "Site Category",
-      "siteStatus": "Site Status",
       "updateAtFormatAsAlive": "Display update At as Relative Time",
       "viewStatistic": "Data Chart",
       "viewTimeline": "Timeline",
@@ -549,16 +528,6 @@
       "localDownload": "Download Torrent File Locally",
       "sendToDefault": "Send to Default Downloader",
       "sendToDownloader": "Send to Downloader"
-    },
-    "AdvanceFilterGenerateDialog": {
-      "completed": "Completed",
-      "hideHiddenTags": "hide hidden tags",
-      "leechers": "Leechers",
-      "seeders": "Seeders",
-      "showHiddenTags": "show hidden tags",
-      "size": "Torrent Size",
-      "status": "Torrent Status",
-      "tags": "Tags"
     },
     "KeepUploadDialog": {
       "addToKeepUpload": "Add to reseed list",
@@ -1046,7 +1015,6 @@
       "openReleases": "Open GitHub Releases",
       "latestVersion": "Latest Version",
       "publishedAt": "Published",
-      "packageSize": "Package Size",
       "checksumLabel": "SHA-256 Checksum",
       "copyChecksum": "Copy checksum",
       "checksumCopied": "SHA-256 checksum copied",
@@ -1233,7 +1201,6 @@
         },
         "title": "Note"
       },
-      "supportDragNote": "(Support drag to sort)",
       "tags": {
         "addInputLabel": "Added @:SetDownloader.PathAndTag.tags.title",
         "addTitle": "Added @:SetDownloader.PathAndTag.tags.title @:SetDownloader.PathAndTag.supportDragNote",
@@ -1242,14 +1209,14 @@
         "clear": "Clear @:SetDownloader.PathAndTag.tags.title",
         "title": "Tags"
       },
-      "title": "@:SetDownloader.index.table.action.setPathAndTag for downloader [{0}]"
+      "title": "@:SetDownloader.index.table.action.setPathAndTag for downloader [{0}]",
+      "supportDragNote": "(Support drag to sort)"
     },
     "add": {
       "NoneSelectNotice": "Please select a server type",
       "newType": "Come here to add the server type you want!",
       "selectPlaceholder": "@:SetDownloader.add.NoneSelectNotice ( Support Search )",
       "step": {
-        "selectType": "Select server type",
         "setOptions": "Configuration"
       },
       "title": "Add Download Client"
@@ -1277,7 +1244,6 @@
       "uidPlaceholder": " (Generate automatically)"
     },
     "index": {
-      "changeDefaultDownloader": "Default downloader updated successfully. If necessary, please further configure the download path and tags.",
       "editDefaultDownloaderBtn": "Edit Default Downloader",
       "emptyNotice": "Before using the download service, you need to add at least one download server.",
       "remove": {
@@ -1532,12 +1498,10 @@
       "title": "Edit Site Config"
     },
     "editor": {
-      "addUrlTip": "Add a site url which you current used, for example: https://example.com/",
       "customUrlPlaceholder": "Custom site url",
       "description": "Site description",
       "inputRequired": "This field is required",
       "sortIndexTip": "Can be used for search sorting",
-      "tagTip": "Press Enter to add a tag after typing. (Only the first 4 will be displayed on the list page)",
       "timezone": "Timezone",
       "uploadSpeedLimit": "Upload Speed",
       "uploadSpeedLimitHint": "Set upload speed limit (MiB/s) when pushing torrents to downloader, 0 or empty means unlimited",
@@ -1548,10 +1512,6 @@
       "flushFaviconPartial": "Favicon refresh finished: {success} succeeded, {failed} failed.",
       "oneClickImport": "One-Click Import Sites",
       "reBuildMap": "Rebuild Site Cache",
-      "settingNote": [
-        "Only the configured site will display the plugin icon and the corresponding function;",
-        "the offline site will no longer participate in the search and information acquisition;"
-      ],
       "sortIndexRedistributed": "Site priorities have been redistributed (the order of the sites is unchanged)",
       "table": {
         "flushFavicon": "Refresh Site Favicon",
@@ -1633,7 +1593,6 @@
       "downloadLabel": "Download",
       "exportFilename": "{name}'s Data Chart ({date})",
       "hiddenSites": "(And {count} more sites hidden)",
-      "hideLowPercentHint": "Set to 0 to not hide",
       "hideLowPercentLabel": "Hide details for sites with legend percentage below this value",
       "noData": "No Data",
       "perSiteKbonus": "Bonus Points by Site",
@@ -1717,15 +1676,11 @@
         "week": "This Week",
         "year": "This Year"
       },
-      "collapse": "Collapse",
       "exclude": "Exclude",
       "generate": "Generate",
       "keywords": "Keywords",
-      "promo": "Promotion (download factor)",
-      "promoUpload": "Upload factor",
       "required": "Required",
       "reset": "Reset Filter",
-      "showAll": "Show all ({0})",
       "site": "@:common.site",
       "title": "Generate Advanced Filter"
     },
@@ -1880,7 +1835,6 @@
   },
   "layout": {
     "header": {
-      "emptySearchNotice": "Get the first page of each tracker",
       "expand": "Expand More",
       "home": "Home",
       "hotRecommendations": {

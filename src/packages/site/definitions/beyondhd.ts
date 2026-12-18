@@ -696,7 +696,7 @@ export default class BeyondHD extends PrivateSite {
   protected override parseTorrentRowForTags(
     torrent: Partial<ITorrent>,
     row: IBhdRawTorrent,
-    searchConfig: ISearchInput,
+    _searchConfig: ISearchInput,
   ): Partial<ITorrent> {
     const tags: ITorrentTag[] = [];
 

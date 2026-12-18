@@ -74,7 +74,7 @@ vi.mock("@/options/components/SiteFavicon/Index.vue", async () => {
     default: defineComponent({
       name: "SiteFaviconStub",
       props: { siteId: { type: String, default: "" } },
-      setup: (props) => () => h("i", { class: "stub-site-favicon" }),
+      setup: () => () => h("i", { class: "stub-site-favicon" }),
     }),
   };
 });

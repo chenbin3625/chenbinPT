@@ -6,7 +6,7 @@ import { isJSON } from "es-toolkit";
 import type { TSiteID } from "@ptd/site";
 
 import type { ISearchSolution } from "@/shared/types/storages/metadata.ts";
-import { formValidateRules } from "@/options/utils.ts";
+import { firstError, formValidateRules } from "@/options/utils.ts";
 
 import {
   generateSiteSearchSolution,
@@ -58,14 +58,6 @@ const requestConfigRules = [
     }
   },
 ];
-
-function firstError(rules: ((v: unknown) => boolean | string)[], value: unknown): string | undefined {
-  for (const rule of rules) {
-    const result = rule(value);
-    if (result !== true) return typeof result === "string" ? result : String(result);
-  }
-  return undefined;
-}
 
 const nameError = computed(() => firstError(nameRules, searchSolution.value.name));
 const requestConfigError = computed(() => firstError(requestConfigRules, searchSolutionEntryRequestConfig.value));

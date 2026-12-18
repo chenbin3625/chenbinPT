@@ -558,7 +558,7 @@ function goToSiteSettings() {
           <a-col :span="24" :sm="20">
             <a-row :gutter="0">
               <a-col
-                v-for="(item, index) in configStore.userStatisticControl.showChart"
+                v-for="(_, index) in configStore.userStatisticControl.showChart"
                 :key="index"
                 :span="12"
                 class="user-statistic-flush-col"

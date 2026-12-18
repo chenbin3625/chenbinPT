@@ -1,12 +1,6 @@
 import { uniqBy } from "es-toolkit";
 import { getMediaServer } from "@ptd/mediaServer";
-import {
-  normalizeTorrentPromotion,
-  normalizedTorrentTagMap,
-  sortTorrentTags,
-  type TPattern,
-  type TPatterns,
-} from "@ptd/site";
+import { normalizeTorrentPromotion, normalizedTorrentTagMap, sortTorrentTags, type TPatterns } from "@ptd/site";
 
 import { onMessage, sendMessage } from "@/messages.ts";
 import type { IMetadataPiniaStorageSchema, TSearchResultSnapshotStorageSchema } from "@/shared/types.ts";

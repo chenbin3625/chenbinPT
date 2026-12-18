@@ -129,7 +129,7 @@ export const siteMetadata: ISiteMetadata = {
       imdb: { enabled: true },
     },
 
-    requestConfigTransformer: ({ keywords, searchEntry, requestConfig }) => {
+    requestConfigTransformer: ({ keywords, requestConfig }) => {
       const baseUrl = requestConfig!.url || "";
       if (keywords) {
         delete requestConfig!.params?.keywords; // 移除 AbstractBittorrentSite 自动添加的 keywords 参数
@@ -365,7 +365,7 @@ export default class TorrentLeech extends PrivateSite {
   protected override parseTorrentRowForTags(
     torrent: Partial<ITorrent>,
     row: ITorrentLeechTorrent,
-    searchConfig: ISearchInput,
+    _searchConfig: ISearchInput,
   ): Partial<ITorrent> {
     torrent.tags ??= [];
     if (row.tags?.includes("FREELEECH")) {

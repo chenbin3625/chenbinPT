@@ -335,7 +335,7 @@ export default class FileList extends PrivateSite {
   protected override parseTorrentRowForTags(
     torrent: Partial<ITorrent>,
     row: Element | Document,
-    searchConfig: ISearchInput,
+    _searchConfig: ISearchInput,
   ): Partial<ITorrent> {
     const customTags = row.querySelectorAll("img[src*='tags'][alt]");
     if (customTags.length > 0) {

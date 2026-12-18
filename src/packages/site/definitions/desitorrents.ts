@@ -223,7 +223,7 @@ export default class DesiTorrents extends Unit3D {
     return super.request<T>(axiosConfig, checkLogin);
   }
 
-  public override async getUserInfoResult(lastUserInfo: Partial<IUserInfo> = {}): Promise<IUserInfo> {
+  public override async getUserInfoResult(_lastUserInfo: Partial<IUserInfo> = {}): Promise<IUserInfo> {
     let flushUserInfo: IUserInfo = {
       status: EResultParseStatus.unknownError,
       updateAt: +new Date(),

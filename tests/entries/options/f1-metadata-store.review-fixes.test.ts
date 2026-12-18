@@ -41,7 +41,7 @@ import { useRuntimeStore } from "@/options/stores/runtime.ts";
 /** 当前测试里「存在于构建产物中」的站点定义 */
 let knownSites: Set<string>;
 
-function defineSite(siteId: string, extra: Record<string, any> = {}) {
+function defineSite(siteId: string, _extra: Record<string, any> = {}) {
   knownSites.add(siteId);
   return siteId;
 }

@@ -210,7 +210,7 @@ describe("L-5：仅详情页 selector 提供下载链接时不重复抓详情页
 
 class UserInfoSite extends PrivateSite {
   public doc: Document = makeDoc("");
-  public override async request<T>(config?: any): Promise<any> {
+  public override async request<_T>(config?: any): Promise<any> {
     return okResponse(config, this.doc, 200);
   }
 }

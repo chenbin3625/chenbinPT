@@ -15,6 +15,7 @@ import { createRemountGuard } from "./remountGuard.ts";
 import { installDialogSentinelFocusGuard, stopRetargetedSelectPointerDown } from "./shadowPopupEvents.ts";
 import { syncThemeVarsToHost } from "./themeVars.ts";
 import { setClipboardFallbackContainer } from "./utils.ts";
+import { isPlainObject } from "@/shared/plainObject.ts";
 import { piniaInstance as pinia } from "@/options/plugins/pinia.ts";
 import { i18nInstance as i18n } from "@/options/plugins/i18n.ts";
 import { antdInstance as antd, useAntdConfig } from "@/options/plugins/antd.ts";
@@ -26,14 +27,6 @@ import { useMetadataStore } from "@/options/stores/metadata.ts";
  * 一个 content-script 上下文只挂载一个应用实例，因此不需要按 document 区分。
  */
 const remountGuard = createRemountGuard();
-
-function isPlainObject(value: unknown): value is Record<string, any> {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) {
-    return false;
-  }
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
-}
 
 /**
  * 递归剥离普通对象中的 `undefined` 自有属性：

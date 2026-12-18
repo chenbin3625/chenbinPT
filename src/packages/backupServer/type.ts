@@ -47,19 +47,6 @@ export interface IBackupFileListOption {
   orderMode?: EListOrderMode;
 }
 
-/**
- * 备份保留策略（用于自动清理远端的历史备份文件）
- *
- * - `time`  : 按时间期限保留，超过 `maxAge` 天的备份会被清理
- * - `count` : 按数量保留，仅保留最近的 `maxCount` 份备份
- * - `sample`: 类似 Borg 的时间窗口采样（简化版），按 天 / 周 / 月 / 年 的时间窗口各保留若干份备份
- */
-export enum EBackupRetentionType {
-  time = "time",
-  count = "count",
-  sample = "sample",
-}
-
 /** 时间窗口采样规则，按 interval*horizon 从大到小排序，越靠前的规则优先级越高 */
 export interface IBackupRetentionSampleRule {
   interval: number; // 采样窗口宽度，1 表示每个窗口保留一份备份

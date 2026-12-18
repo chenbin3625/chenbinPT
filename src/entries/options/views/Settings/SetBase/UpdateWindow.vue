@@ -16,6 +16,7 @@ import { sendMessage } from "@/messages.ts";
 import { useConfigStore } from "@/options/stores/config.ts";
 import { useRuntimeStore } from "@/options/stores/runtime.ts";
 import { formatDate } from "@/options/utils.ts";
+import { useUpdateActions } from "@/options/composables/useUpdateActions.ts";
 import {
   compareVersion,
   extractVersion,
@@ -35,10 +36,7 @@ const runtimeStore = useRuntimeStore();
 const state = ref<IUpdateCheckState | null>(null);
 const loadingState = ref(true);
 const checking = ref(false);
-const downloadingUrl = ref("");
-const openingExtensions = ref(false);
 
-const isFirefox = computed(() => typeof __BROWSER__ !== "undefined" && __BROWSER__ === "firefox");
 const browserLabel = computed(() => {
   if (isFirefox.value) return "Firefox";
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
@@ -56,6 +54,8 @@ const currentDisplayVersion = computed(() => {
 });
 
 const latest = computed(() => state.value?.latest);
+const { downloadingUrl, openingExtensions, isFirefox, triggerDownload, copyChecksum, handleOpenExtensionsPage } =
+  useUpdateActions(latest);
 const hasUpdate = computed(() => state.value?.status === "update-available" && Boolean(latest.value));
 const ignoredVersion = computed(() => configStore.updateCheck?.ignoredVersion ?? "");
 const isIgnored = computed(() => {
@@ -161,46 +161,6 @@ async function handleCheckNow() {
   }
 }
 
-async function triggerDownload(asset?: IUpdateReleaseAsset) {
-  if (!asset?.url || downloadingUrl.value) return;
-  downloadingUrl.value = asset.url;
-  try {
-    const result = await sendMessage("downloadExtensionUpdate", {
-      url: asset.url,
-      filename: asset.name,
-    });
-    runtimeStore.showSnackbar(t("SetBase.update.downloadStarted", { filename: result.filename }), {
-      color: "success",
-    });
-  } catch (e) {
-    const error = e instanceof Error ? e.message : String(e);
-    runtimeStore.showSnackbar(t("SetBase.update.downloadFailed", { error }), { color: "error" });
-  } finally {
-    downloadingUrl.value = "";
-  }
-}
-
-async function copyTextSafely(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-    return false;
-  } catch {
-    return false;
-  }
-}
-
-async function copyChecksum() {
-  const sha = latest.value?.asset?.sha256;
-  if (!sha) return;
-  const ok = await copyTextSafely(sha);
-  runtimeStore.showSnackbar(ok ? t("SetBase.update.checksumCopied") : t("SetBase.update.copyFailed"), {
-    color: ok ? "success" : "warning",
-  });
-}
-
 async function setIgnoredVersion(version: string) {
   // 即时持久化忽略状态，不触碰草稿 baseline，避免干扰全局保存按钮的未保存状态
   configStore.updateCheck.ignoredVersion = version;
@@ -222,34 +182,6 @@ async function setIgnoredVersion(version: string) {
 async function handleToggleIgnore() {
   if (!latest.value?.version) return;
   await setIgnoredVersion(isIgnored.value ? "" : latest.value.version);
-}
-
-async function handleOpenExtensionsPage() {
-  if (openingExtensions.value) return;
-  openingExtensions.value = true;
-  try {
-    const result = await sendMessage("openBrowserExtensionsPage", undefined);
-    if (!result.opened) {
-      const copied = await copyTextSafely(result.url);
-      runtimeStore.showSnackbar(
-        copied
-          ? t("SetBase.update.openExtensionsPageFallback", { url: result.url })
-          : t("SetBase.update.openExtensionsPageManual", { url: result.url }),
-        { color: "info" },
-      );
-    }
-  } catch {
-    const fallbackUrl = isFirefox.value ? "about:debugging#/runtime/this-firefox" : "chrome://extensions";
-    const copied = await copyTextSafely(fallbackUrl);
-    runtimeStore.showSnackbar(
-      copied
-        ? t("SetBase.update.openExtensionsPageFallback", { url: fallbackUrl })
-        : t("SetBase.update.openExtensionsPageManual", { url: fallbackUrl }),
-      { color: "info" },
-    );
-  } finally {
-    openingExtensions.value = false;
-  }
 }
 
 onMounted(() => {

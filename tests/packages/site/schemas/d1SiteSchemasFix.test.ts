@@ -479,7 +479,7 @@ describe("getTorrentDownloadLink 不再写回 torrent.link（E22）", () => {
 
 describe("GazelleJSONAPI（E17 / D1-2 / E07）", () => {
   class ReqJsonGazelle {
-    public static async create(userConfig: any, apiResponse: any = { status: "success" }, captured?: any[]) {
+    public static async create(userConfig: any, apiResponse: any = { status: "success" }, _captured?: any[]) {
       const { default: GazelleJSONAPI } = await import("@ptd/site/schemas/GazelleJSONAPI.ts");
       class TestGazelleJSONAPI extends GazelleJSONAPI {
         protected override async getAuthKey(): Promise<{ authkey: string; passkey: string }> {
@@ -567,7 +567,7 @@ describe("NexusPHP 可选 ajax 空响应（D1-3）", () => {
     public static async create(body: string | null) {
       const { default: NexusPHP } = await import("@ptd/site/schemas/NexusPHP.ts");
       class TestNexus extends NexusPHP {
-        public override async request<T>(): Promise<any> {
+        public override async request<_T>(): Promise<any> {
           return { data: body, status: 200, statusText: "OK", headers: {}, config: {}, request: {} };
         }
         public runSeeding(id = 1) {

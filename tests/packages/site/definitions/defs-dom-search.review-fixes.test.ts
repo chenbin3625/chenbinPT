@@ -30,8 +30,6 @@ vi.mock("@ptd/site/utils/adapter.ts", () => ({
 }));
 (globalThis as any).__BROWSER__ ??= "chrome";
 
-const HOUR = 3600 * 1000;
-
 beforeAll(() => {
   // 自证：重绑必须成功，否则下面的端到端用例测的仍然是 JSON 分支
   expect(installHappyDomDocumentClass(), "happy-dom 的 Document 重绑失败，DOM 分支用例会退化为空跑").toBe(true);

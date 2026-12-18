@@ -344,12 +344,14 @@ describe("A-9 · 复制/下载动作", () => {
   it("批量复制/下载保留部分成功结果：有限并发 + 不把 downloadStatus=failed 当成成功", () => {
     const dialog = readSource("src/entries/content-script/app/components/AdvanceListModuleDialog.vue");
     const listPage = readSource("src/entries/content-script/app/pages/SiteListPage.vue");
+    const sharedConcurrency = readSource("src/entries/shared/concurrency.ts");
+    expect(sharedConcurrency, "共享模块应实现 mapWithConcurrency").toMatch(/function mapWithConcurrency/);
 
     for (const [fileLabel, source] of [
       ["AdvanceListModuleDialog.vue", dialog],
       ["SiteListPage.vue", listPage],
     ] as const) {
-      expect(source, `${fileLabel} 应定义 mapWithConcurrency`).toMatch(/function mapWithConcurrency/);
+      expect(source, `${fileLabel} 应复用共享 mapWithConcurrency`).toContain("@/shared/concurrency.ts");
 
       const copyBody = extractFunctionBody(source, "handleLinkCopyMulti");
       expect(copyBody, `${fileLabel}#handleLinkCopyMulti 应存在`).not.toBe("");

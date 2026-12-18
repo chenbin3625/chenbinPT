@@ -10,7 +10,6 @@ import {
   CTorrent,
   TorrentClientConfig,
   TorrentClientMetaData,
-  CTorrentFilterRules,
   CTorrentState,
   TorrentClientStatus,
   CAddTorrentResult,
@@ -121,8 +120,6 @@ const QBittorrentAdvanceAddTorrentOptionsBooleanKey = clientMetaData
   .map((x) => x.key) as ["autoTMM", "skip_checking", "sequentialDownload", "firstLastPiecePrio"];
 type TQBittorrentAdvanceAddTorrentOptionsBooleanKey = (typeof QBittorrentAdvanceAddTorrentOptionsBooleanKey)[number];
 type TQBittorrentAdvanceAddTorrentOptionsKey = TQBittorrentAdvanceAddTorrentOptionsBooleanKey | string;
-
-type TrueFalseStr = "true" | "false";
 
 enum QbittorrentTorrentState {
   Error = "error", // Some error occurred, applies to paused torrents
@@ -250,27 +247,6 @@ function primaryTag(tags: string | undefined): string | undefined {
 
 interface QbittorrentTorrent extends CTorrent<rawTorrent> {
   id: string;
-}
-
-type QbittorrentTorrentFilters =
-  | "all"
-  | "downloading"
-  | "completed"
-  | "paused"
-  | "active"
-  | "inactive"
-  | "resumed"
-  | "stalled"
-  | "stalled_uploading"
-  | "stalled_downloading";
-
-interface QbittorrentTorrentFilterRules extends CTorrentFilterRules {
-  hashes?: string | string[];
-  filter?: QbittorrentTorrentFilters;
-  category?: string;
-  sort?: string;
-  offset?: number;
-  reverse?: boolean | TrueFalseStr;
 }
 
 // refs: https://github.com/qbittorrent/qBittorrent/pull/23202/changes

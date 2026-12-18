@@ -6,7 +6,6 @@ import type {
   // ISearchInput,
   // ITorrent,
 } from "../types";
-import { extractTextExcluding } from "../utils/html.ts";
 // import BittorrentSite from "../schemas/AbstractBittorrentSite";
 // import GazelleJSONAPI, { SchemaMetadata } from "../schemas/GazelleJSONAPI";
 

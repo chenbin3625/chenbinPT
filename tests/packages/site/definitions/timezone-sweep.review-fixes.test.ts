@@ -20,7 +20,7 @@
  * （`tests/helpers/timezoneMatrix.ts`，运行期切换 `process.env.TZ`）；失败信息带 `[TZ=...]`，
  * 把「按宿主时区解析」的实现回退进去时至少有一种宿主会立刻变红。
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, vi } from "vitest";
 
 import { TIMEZONE_MATRIX, itAcrossTimezones } from "../../../helpers/timezoneMatrix.ts";
 

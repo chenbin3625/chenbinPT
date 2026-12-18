@@ -21,7 +21,6 @@
     "pollingError": "刷新下载状态失败，部分任务的状态可能不会自动更新",
     "reDownload": "重新下载",
     "refresh": "刷新下载记录列表",
-    "searchTorrent": "全站搜索此种子",
     "status": {
       "completed": "已完成",
       "downloading": "下载中",
@@ -51,7 +50,6 @@
     "deleteSelectedConfirm": "确认删除选中的 {count} 个辅种任务吗？",
     "deleteSuccess": "删除成功",
     "downloaderNotFound": "下载器不存在",
-    "editSavePath": "修改保存路径",
     "emptyNotice": "暂无辅种任务，请在搜索结果页面选择种子后点击辅种检测按钮",
     "leechers": "下载：",
     "qBittorrentLegacyFails": "qBittorrent 拒绝添加，但旧版 Web API 未返回具体原因；请检查是否已有相同种子、保存路径或分类是否有效，并查看 qBittorrent 日志",
@@ -60,12 +58,10 @@
     "sendAllTorrents": "发送所有种子",
     "sendBaseTorrent": "发送基准种子",
     "sendConfirm": "确认发送 {count} 个种子到下载器？",
-    "sendError": "发送失败",
     "sendOtherTorrents": "发送其他种子",
     "sendSingleError": "发送失败",
     "sendSingleErrorWithReason": "发送失败：{reason}",
     "sendSingleSuccess": "发送成功",
-    "sendSuccess": "发送成功",
     "sendSummary": "发送完成",
     "setAsBaseTorrent": "设为基准种子",
     "setBaseError": "设置失败",
@@ -78,8 +74,6 @@
       "title": "标题"
     },
     "torrentCount": "种子数：",
-    "updateError": "更新失败",
-    "updateSuccess": "更新成功",
     "warning": {
       "item1": "辅种前请确认下载服务器已关闭类似于「自动开始下载」的选项（如果有）。",
       "item2": "助手仅对种子文件做简单验证，不保证辅种成功，请自行斟酌是否要使用辅种功能！",
@@ -168,9 +162,7 @@
       "detail": "详情",
       "moveQueueSuccess": "已调整 {count} 个种子的队列位置",
       "pause": "暂停",
-      "pauseError": "暂停失败",
       "pauseSelectedSuccess": "已暂停 {count} 个种子",
-      "pauseSuccess": "暂停成功",
       "queue": "队列位置",
       "queueBottom": "移至队尾",
       "queueDown": "下移一位",
@@ -179,9 +171,7 @@
       "recheck": "重新校验",
       "recheckSelectedSuccess": "已重新校验 {count} 个种子",
       "resume": "开始",
-      "resumeError": "开始失败",
       "resumeSelectedSuccess": "已开始 {count} 个种子",
-      "resumeSuccess": "开始成功",
       "viewRaw": "查看原始数据",
       "reannounce": "强制汇报",
       "reannounceSuccess": "已向 {count} 个种子发送强制汇报",
@@ -190,7 +180,6 @@
     "autoRefresh": {
       "btnTitle": "自动刷新",
       "clientSuspended": "{name} 刷新失败 3 次，已暂停自动刷新。点击下载器标签可恢复。",
-      "downloaderFilter": "下载器筛选",
       "intervalLabel": "刷新间隔",
       "intervalUnit": "秒（0 表示关闭）",
       "resumeDownloader": "恢复该下载器的自动刷新",
@@ -225,7 +214,6 @@
       "fileColumnProgress": "进度",
       "fileColumnSize": "大小",
       "fileTitle": "文件",
-      "fileUnsupported": "该下载器不支持文件管理",
       "noFiles": "暂无文件",
       "noPeers": "暂无 Peer 连接",
       "noTrackers": "该下载器不支持获取 Tracker 列表或暂无 Tracker",
@@ -238,7 +226,6 @@
       "peersColumnProgress": "进度",
       "peersColumnUploadSpeed": "上行",
       "peersTitle": "Peers",
-      "peersUnsupported": "该下载器不支持查看 Peers",
       "priorityHighest": "最高",
       "priorityHigh": "高",
       "priorityLow": "低",
@@ -255,7 +242,6 @@
       "trackerColumnTier": "Tier",
       "trackerColumnUrl": "地址",
       "trackers": "Tracker 列表",
-      "trackerUnsupported": "该下载器不支持 Tracker 管理",
       "updateFilePriorityFailure": "更新文件优先级失败",
       "updateFilePrioritySuccess": "已更新文件优先级"
     },
@@ -278,7 +264,6 @@
       "modeUrl": "链接 / 磁力",
       "navBtn": "推送到下载器",
       "title": "推送到下载器",
-      "urlInputHint": "每行一个链接或磁力链接",
       "urlInputLabel": "下载链接 / 磁力链接"
     },
     "recheckSelected": "重新校验",
@@ -441,9 +426,7 @@
       "filter": {
         "clear": "清除筛选",
         "failed": "刷新异常",
-        "lastUpdateError": "最后更新状态异常",
         "stale": "今日未更新",
-        "todayNotUpdated": "今日未更新",
         "unread": "有未读",
         "unreadMessage": "未读信息",
         "inactive": "保号预警"
@@ -452,7 +435,6 @@
       "flushCancel": "取消刷新",
       "flushFiltered": "刷新筛选结果（{0}）",
       "flushQueueCancelled": "已取消刷新（已完成 {done} / {total}）",
-      "flushSelectSite": "刷新数据",
       "flushSelected": "刷新所选（{0}）",
       "flushSiteFailed": "获取站点 [{site}] 用户信息失败",
       "joinTimeFormat": "入站时间显示",
@@ -465,10 +447,8 @@
       "multiOpen": "批量打开",
       "noRefreshTarget": "当前没有可刷新的站点",
       "noSiteSelectedCancelOpen": "当前没有可打开的站点",
-      "noSiteSelectedCancelRefresh": "未选择任何站点，取消刷新",
       "noSiteSelectedOpenAll": "未选择任何站点，默认打开全部站点",
       "noSiteSelectedOpenFiltered": "未选择任何站点，默认打开当前筛选结果中的 {0} 个站点",
-      "noSiteSelectedRefreshAll": "未选择任何站点，默认刷新全部站点",
       "normalizeLevelName": "使用站点定义的等级名称",
       "onlyShowUserLevelRequirement": "只显示等级要求中的升级队列",
       "searchPlaceholder": "搜索站点 / 用户名，或输入 site:、status: 等条件",
@@ -486,7 +466,6 @@
       "showUserName": "显示用户名",
       "simplifyBonusNumbers": "简化积分数字显示",
       "siteCategory": "站点分类",
-      "siteStatus": "站点状态",
       "updateAtFormatAsAlive": "更新时间显示为相对时间",
       "viewStatistic": "数据图表",
       "viewTimeline": "时间轴",
@@ -549,16 +528,6 @@
       "localDownload": "下载种子文件到本地",
       "sendToDefault": "发送到默认下载器",
       "sendToDownloader": "发送到下载器"
-    },
-    "AdvanceFilterGenerateDialog": {
-      "completed": "完成人数",
-      "hideHiddenTags": "隐藏隐藏标签",
-      "leechers": "下载人数",
-      "seeders": "上传人数",
-      "showHiddenTags": "展示隐藏标签",
-      "size": "种子大小",
-      "status": "种子状态",
-      "tags": "标签"
     },
     "KeepUploadDialog": {
       "addToKeepUpload": "添加到辅种列表",
@@ -1046,7 +1015,6 @@
       "openReleases": "前往 GitHub Releases",
       "latestVersion": "最新版本",
       "publishedAt": "发布时间",
-      "packageSize": "安装包大小",
       "checksumLabel": "SHA-256 校验值",
       "copyChecksum": "复制校验值",
       "checksumCopied": "SHA-256 校验值已复制",
@@ -1233,7 +1201,6 @@
         },
         "title": "说明"
       },
-      "supportDragNote": "（支持拖拽排序）",
       "tags": {
         "addInputLabel": "添加@:SetDownloader.PathAndTag.tags.title",
         "addTitle": "已添加的@:SetDownloader.PathAndTag.tags.title@:SetDownloader.PathAndTag.supportDragNote",
@@ -1242,14 +1209,14 @@
         "clear": "清空@:SetDownloader.PathAndTag.tags.title",
         "title": "标签"
       },
-      "title": "为下载器 [{0}] @:SetDownloader.index.table.action.setPathAndTag"
+      "title": "为下载器 [{0}] @:SetDownloader.index.table.action.setPathAndTag",
+      "supportDragNote": "（支持拖拽排序）"
     },
     "add": {
       "NoneSelectNotice": "请选择一个服务器类型",
       "newType": "找不到想要的服务器类型？来这里添加吧！",
       "selectPlaceholder": "@:SetDownloader.add.NoneSelectNotice （支持搜索）",
       "step": {
-        "selectType": "选择服务器类型",
         "setOptions": "详细配置"
       },
       "title": "新增下载服务器"
@@ -1277,7 +1244,6 @@
       "uidPlaceholder": "（自动生成）"
     },
     "index": {
-      "changeDefaultDownloader": "更新默认下载服务器成功！如有必要请进一步设置下载地址和标签。",
       "editDefaultDownloaderBtn": "默认下载服务器设置",
       "emptyNotice": "在使用推送服务之前，您至少需要添加一个下载服务器。",
       "remove": {
@@ -1532,12 +1498,10 @@
       "title": "编辑站点配置"
     },
     "editor": {
-      "addUrlTip": "增加一个你正在使用的站点域名，输入的应该以 https:// 或 http:// 开头，以 / 结尾，例如 https://example.com/",
       "customUrlPlaceholder": "自定义站点域名",
       "description": "网站描述",
       "inputRequired": "此项为必填项",
       "sortIndexTip": "可用于搜索排序",
-      "tagTip": "标签输入完成后按回车添加。（只有前4个会在列表页显示）",
       "timezone": "时区",
       "uploadSpeedLimit": "上传速度",
       "uploadSpeedLimitHint": "设置向下载器推送种子时的上传速度限制 (MiB/s)，0或不填时不限速",
@@ -1548,7 +1512,6 @@
       "flushFaviconPartial": "图标刷新完成：成功 {success} 个，失败 {failed} 个。",
       "oneClickImport": "一键导入站点",
       "reBuildMap": "重建站点映射",
-      "settingNote": ["只有配置过的站点才会显示插件图标及相应的功能；", "已离线的站点不再参与搜索和信息获取；"],
       "sortIndexRedistributed": "站点优先级已重新分配（站点的先后顺序不变）",
       "table": {
         "flushFavicon": "刷新站点图标",
@@ -1630,7 +1593,6 @@
       "downloadLabel": "下载",
       "exportFilename": "{name}的数据图表（{date}）",
       "hiddenSites": "（另有 {count} 个站点数据被隐藏 )",
-      "hideLowPercentHint": "设置为0则不隐藏",
       "hideLowPercentLabel": "隐藏分站点图中图例百分比低于该值的详情",
       "noData": "无数据",
       "perSiteKbonus": "分站点魔力",
@@ -1714,15 +1676,11 @@
         "week": "本周",
         "year": "今年"
       },
-      "collapse": "收起",
       "exclude": "排除项",
       "generate": "生成",
       "keywords": "关键词",
-      "promo": "优惠（下载计费比例）",
-      "promoUpload": "上传计费比例",
       "required": "必要项",
       "reset": "重置搜索词",
-      "showAll": "显示全部（{0}）",
       "site": "@:common.site",
       "title": "生成高级过滤词"
     },
@@ -1877,7 +1835,6 @@
   },
   "layout": {
     "header": {
-      "emptySearchNotice": "获取各站第一页种子",
       "expand": "展开更多",
       "home": "主页",
       "hotRecommendations": {

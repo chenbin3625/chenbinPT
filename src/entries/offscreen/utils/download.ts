@@ -11,7 +11,6 @@ import {
   type CAddTorrentOptions,
   type CTorrent,
   type CTorrentFile,
-  type CTorrentFileSelection,
   type CTorrentPeer,
   type CTorrentTracker,
   type TorrentClientStatus,
@@ -26,6 +25,7 @@ import type { ITorrent } from "@ptd/site";
 
 import { onMessage, sendMessage } from "@/messages.ts";
 import { stringifyQuery } from "@/shared/queryString.ts";
+import { DYNAMIC_REPLACE_VALUE_MAX_LENGTH, sanitizeDynamicReplaceValue } from "@/shared/sanitize.ts";
 import type {
   IConfigPiniaStorageSchema,
   ITorrentDownloadMetadata,
@@ -114,21 +114,7 @@ function getDownloaderConfigKey(config: IDownloaderMetadata): string {
   return JSON.stringify({ id, type, address, username, password, timeout, feature, advanceAddTorrentOptions });
 }
 
-const DYNAMIC_REPLACE_VALUE_MAX_LENGTH = 200;
 const INTERACTIVE_PATH_PLACEHOLDER = "<...>";
-
-/** 与 options/utils.ts 保持一致的动态模板值安全化（不引入 options/Vue 依赖） */
-function sanitizeDynamicReplaceValue(value: unknown): string {
-  if (value === null || value === undefined) return "";
-  return String(value)
-    .replace(/[\u0000-\u001f\u007f]/g, " ")
-    .replace(/[\\/]+/g, "-")
-    .replace(/\.{2,}/g, ".")
-    .replace(/[<>:"|?*]/g, "-")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, DYNAMIC_REPLACE_VALUE_MAX_LENGTH);
-}
 
 function hasPathTraversalSegment(pathValue: string): boolean {
   return pathValue.split(/[\\/]/).some((segment) => segment === "..");

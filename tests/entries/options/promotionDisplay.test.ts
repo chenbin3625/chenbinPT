@@ -9,7 +9,7 @@
  * 3. 搜索结果表新增「优惠」列：只在 `factor` / `both` 模式出现，并按下载系数升序排序；
  * 4. 搜索快照装载时在写入 Pinia store **之前**对普通对象做一次归一（旧快照可能只有 tags 没有 factor）。
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 // 快照数据在真实实现里由 offscreen 经 sendMessage 返回，这里用可变状态喂给 mock
 const messageState = vi.hoisted(() => ({ snapshotData: undefined as unknown }));

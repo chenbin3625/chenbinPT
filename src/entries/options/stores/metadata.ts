@@ -28,7 +28,6 @@ import {
   IMetadataPiniaStorageSchema,
   IPushRoutingRule,
   ISearchFilterPreset,
-  ISearchHistoryItem,
   ISearchSolution,
   TDownloaderKey,
   TMediaServerKey,
@@ -36,6 +35,7 @@ import {
   TSolutionKey,
   ISearchSolutionMetadata,
 } from "@/shared/types.ts";
+import { isRecord as isPlainObjectRecord } from "@/shared/plainObject.ts";
 import { sendMessage } from "@/messages.ts";
 import { useConfigStore } from "@/options/stores/config.ts";
 import { useRuntimeStore } from "@/options/stores/runtime.ts";
@@ -74,10 +74,6 @@ type TSafeRequestConfigHosts = Set<string>;
 
 /** I-9：`set()` 点路径里绝不允许出现的段（会造成原型链写入） */
 const UNSAFE_PATH_SEGMENTS = new Set(["__proto__", "constructor", "prototype"]);
-
-function isPlainObjectRecord(value: unknown): value is Record<string, any> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
 
 function pickStringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
@@ -548,7 +544,7 @@ export const useMetadataStore = defineStore("metadata", {
       });
     },
 
-    getSortedAddedSites(state): Array<ISiteUserConfig & { id: string }> {
+    getSortedAddedSites(): Array<ISiteUserConfig & { id: string }> {
       // F1（原 D1-Low-10）：先复制再排序。直接 `this.getAddedSites.sort()` 会原地改写
       // 另一个 getter 的 computed 缓存数组，任何调用过本 getter 的地方都会连带改变
       // `getAddedSites` 的返回顺序（与 getSortedEnabledDownloadersBySite 的写法对齐）。
@@ -571,7 +567,7 @@ export const useMetadataStore = defineStore("metadata", {
       return sitesGroupData;
     },
 
-    getSiteMetadata(state) {
+    getSiteMetadata() {
       return async (siteId: TSiteID): Promise<ISiteMetadata> => {
         return await getDefinedSiteMetadata(siteId);
       };
@@ -587,7 +583,7 @@ export const useMetadataStore = defineStore("metadata", {
       };
     },
 
-    getSiteMergedMetadata(state) {
+    getSiteMergedMetadata() {
       return async <T extends keyof ISiteMetadata>(
         siteId: TSiteID,
         field: T,
@@ -611,7 +607,7 @@ export const useMetadataStore = defineStore("metadata", {
       };
     },
 
-    getSiteName(state) {
+    getSiteName() {
       return async (siteId: TSiteID): Promise<string> => {
         return await this.getSiteMergedMetadata(siteId, "name", siteId);
       };
@@ -628,7 +624,7 @@ export const useMetadataStore = defineStore("metadata", {
       };
     },
 
-    getSiteCategory(state) {
+    getSiteCategory() {
       return async (siteId: TSiteID, categoryKey?: string): Promise<ISearchCategories | ISearchCategories[]> => {
         const siteMetadataCategory = await this.getSiteMergedMetadata(siteId, "category", []);
         if (categoryKey) {
@@ -638,14 +634,14 @@ export const useMetadataStore = defineStore("metadata", {
       };
     },
 
-    getSiteCategoryName(state) {
+    getSiteCategoryName() {
       return async (siteId: TSiteID, categoryKey: string): Promise<string> => {
         const siteMetadataCategory = (await this.getSiteCategory(siteId, categoryKey)) as ISearchCategories;
         return siteMetadataCategory?.name ?? categoryKey;
       };
     },
 
-    getSiteCategoryOptionName(state) {
+    getSiteCategoryOptionName() {
       return async (
         siteId: TSiteID,
         categoryKey: string,
@@ -823,14 +819,14 @@ export const useMetadataStore = defineStore("metadata", {
       return Object.values(state.downloaders).filter((downloader) => downloader.enabled);
     },
 
-    getSortedEnabledDownloaders(state): Array<IDownloaderMetadata> {
+    getSortedEnabledDownloaders(): Array<IDownloaderMetadata> {
       // F1（原 D1-Low-10）：复制后排序，避免原地改写 getEnabledDownloaders 的缓存数组
       return [...this.getEnabledDownloaders].sort((a, b) => {
         return (b.sortIndex ?? 0) - (a.sortIndex ?? 0);
       });
     },
 
-    getEnabledDownloadersBySite(state) {
+    getEnabledDownloadersBySite() {
       return (siteId: string): IDownloaderMetadata[] => {
         const configStore = useConfigStore();
         if (!configStore.download.allowDownloaderFilterForSite) {
@@ -840,7 +836,7 @@ export const useMetadataStore = defineStore("metadata", {
       };
     },
 
-    getSortedEnabledDownloadersBySite(state) {
+    getSortedEnabledDownloadersBySite() {
       return (siteId: string): IDownloaderMetadata[] => {
         return [...this.getEnabledDownloadersBySite(siteId)].sort((a, b) => {
           return (b.sortIndex ?? 0) - (a.sortIndex ?? 0);

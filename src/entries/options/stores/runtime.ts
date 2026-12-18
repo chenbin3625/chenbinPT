@@ -27,6 +27,7 @@ import { watch } from "vue";
 import { message } from "ant-design-vue";
 import type { EResultParseStatus } from "@ptd/site";
 import type { IRuntimePiniaStorageSchema, ISearchData, SnackbarMessageOptions } from "@/shared/types.ts";
+import { isRecord as isPlainRecord } from "@/shared/plainObject.ts";
 
 const RUNTIME_STORE_KEY = "__ptd_runtime_store"; // 内容脚本侧退化为纯内存（见下方 B-19 说明），该 key 只用于扩展页面
 const PERSIST_DELAY = 500;
@@ -90,10 +91,6 @@ function getSessionStorage(): Storage | null {
   } catch {
     return null;
   }
-}
-
-function isPlainRecord(value: unknown): value is Record<string, any> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /** 复制一层普通对象的自有可枚举字段，跳过 `__proto__` 这类原型污染键 */
