@@ -278,6 +278,9 @@ export interface IConfigPiniaStorageSchema {
     enableMediaServerCrossCheck: boolean;
     // 搜索结果页自动联动已启用的下载器查重（检测做种中/下载中）
     enableDownloaderCrossCheck: boolean;
+
+    // 外部（网页侧边栏、右键菜单、omnibox）触发搜索时，是否复用已打开的搜索结果标签页，而不是每次新开一个
+    reuseSearchTab: boolean;
   };
 
   // 配置同样在 searchEntity 页面（偷懒下）

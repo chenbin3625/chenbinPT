@@ -163,6 +163,17 @@ const hiddenTagNamesText = computed({
           <a-typography-text>{{ t("SetBase.searchEntity.enableDownloaderCrossCheck") }}</a-typography-text>
           <a-switch v-model:checked="config.searchEntity.enableDownloaderCrossCheck" />
         </div>
+
+        <div class="ptd-settings-row">
+          <a-typography-text>{{ t("SetBase.searchEntity.reuseSearchTab") }}</a-typography-text>
+          <a-flex align="center" :gap="8">
+            <a-tooltip placement="bottom" :overlay-style="{ maxWidth: '400px' }">
+              <template #title>{{ t("SetBase.searchEntity.reuseSearchTabMessage") }}</template>
+              <QuestionCircleOutlined :style="{ color: infoIconColor }" />
+            </a-tooltip>
+            <a-switch v-model:checked="config.searchEntity.reuseSearchTab" />
+          </a-flex>
+        </div>
       </div>
 
       <div class="ptd-setting-group">
