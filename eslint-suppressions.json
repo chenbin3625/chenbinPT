@@ -191,11 +191,6 @@
       "count": 1
     }
   },
-  "src/entries/options/views/Overview/SearchEntity/utils/filter.ts": {
-    "@typescript-eslint/no-floating-promises": {
-      "count": 1
-    }
-  },
   "src/entries/options/views/Overview/SearchEntity/utils/search.ts": {
     "no-console": {
       "count": 8

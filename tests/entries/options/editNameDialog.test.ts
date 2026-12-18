@@ -34,14 +34,20 @@ async function waitFor(predicate: () => boolean, timeout = 3000): Promise<void> 
  * 挂载对话框并打开。
  * `snapshotName` 为 undefined 表示 store 里没有该快照（模拟已在别处被删除）。
  */
-async function mountDialog(editId: string, snapshotName?: string) {
+async function mountDialog(editId: string, snapshotName?: string, snapshotFilter?: string) {
   const pinia = prepareOptionsPinia();
   const { useMetadataStore } = await import("@/options/stores/metadata.ts");
   const metadataStore = useMetadataStore(pinia);
   if (snapshotName !== undefined) {
-    metadataStore.snapshots[editId] = { id: editId, name: snapshotName, createdAt: 1, recordCount: 2 } as any;
+    metadataStore.snapshots[editId] = {
+      id: editId,
+      name: snapshotName,
+      createdAt: 1,
+      recordCount: 2,
+      ...(snapshotFilter !== undefined ? { filter: snapshotFilter } : {}),
+    } as any;
   }
-  const editSpy = vi.spyOn(metadataStore, "editSearchSnapshotDataName").mockResolvedValue(undefined);
+  const editSpy = vi.spyOn(metadataStore, "editSearchSnapshotMetadata").mockResolvedValue(undefined);
 
   const open = ref(false);
   const onUpdate = vi.fn((value: boolean) => {
@@ -61,25 +67,31 @@ async function mountDialog(editId: string, snapshotName?: string) {
     { pinia },
   );
 
-  const input = () => document.body.querySelector<HTMLInputElement>(".ant-modal-body input.ant-input");
+  const inputs = () => Array.from(document.body.querySelectorAll<HTMLInputElement>(".ant-modal-body input.ant-input"));
+  const input = () => inputs()[0] ?? null;
+  const filterInput = () => inputs()[1] ?? null;
   const saveButton = () => document.body.querySelector<HTMLButtonElement>(".ant-modal-footer .ant-btn-primary");
 
   open.value = true;
   await nextTick();
   await view.settle(80);
 
-  return { view, open, onUpdate, editSpy, metadataStore, input, saveButton };
+  return { view, open, onUpdate, editSpy, metadataStore, input, filterInput, saveButton };
 }
 
 describe("EditNameDialog 打开与预填", () => {
-  it("用 metadataStore.snapshots[editId].name 预填输入框，并带 title / maxlength", async () => {
-    const { view, input } = await mountDialog("snap-1", "旧快照名");
+  it("用 metadataStore.snapshots[editId] 的名称与筛选词预填输入框，并带 title / maxlength", async () => {
+    const { view, input, filterInput } = await mountDialog("snap-1", "旧快照名", "tags:Free");
     try {
       expect(input(), "应渲染名称输入框").not.toBeNull();
       expect(input()!.value).toBe("旧快照名");
       expect(input()!.getAttribute("maxlength")).toBe("200");
+      expect(filterInput(), "应渲染筛选词输入框").not.toBeNull();
+      expect(filterInput()!.value).toBe("tags:Free");
       expect(document.body.textContent).toContain(t("SearchResultSnapshot.EditNameDialog.title"));
       expect(document.body.textContent).toContain(t("SearchResultSnapshot.EditNameDialog.snapshotName"));
+      expect(document.body.textContent).toContain(t("SearchResultSnapshot.EditNameDialog.filter"));
+      expect(document.body.textContent).toContain(t("SearchResultSnapshot.EditNameDialog.filterHint"));
     } finally {
       view.unmount();
     }
@@ -120,18 +132,20 @@ describe("EditNameDialog 保存", () => {
     }
   });
 
-  it("点击保存时以 trim 后的名称调用 store，并关闭对话框", async () => {
-    const { view, input, saveButton, editSpy, onUpdate } = await mountDialog("snap-3", "原名");
+  it("点击保存时以 trim 后的名称与筛选词调用 store，并关闭对话框", async () => {
+    const { view, input, filterInput, saveButton, editSpy, onUpdate } = await mountDialog("snap-3", "原名");
     try {
       input()!.value = "  新的快照名  ";
       input()!.dispatchEvent(new Event("input", { bubbles: true }));
+      filterInput()!.value = "tags:Free";
+      filterInput()!.dispatchEvent(new Event("input", { bubbles: true }));
       await view.settle();
 
       saveButton()!.click();
       await view.settle();
 
       expect(editSpy).toHaveBeenCalledTimes(1);
-      expect(editSpy).toHaveBeenCalledWith("snap-3", "新的快照名");
+      expect(editSpy).toHaveBeenCalledWith("snap-3", { name: "新的快照名", filter: "tags:Free" });
       expect(onUpdate).toHaveBeenLastCalledWith(false);
     } finally {
       view.unmount();
@@ -139,12 +153,15 @@ describe("EditNameDialog 保存", () => {
   });
 
   it("关闭后清空输入（再次打开不会残留上一次输入的草稿）", async () => {
-    const { view, input } = await mountDialog("snap-4", "原名");
+    const { view, input, filterInput } = await mountDialog("snap-4", "原名", "tags:Free");
     try {
       expect(input()!.value).toBe("原名");
+      expect(filterInput()!.value).toBe("tags:Free");
 
       input()!.value = "未保存的草稿";
       input()!.dispatchEvent(new Event("input", { bubbles: true }));
+      filterInput()!.value = "tags:UHD";
+      filterInput()!.dispatchEvent(new Event("input", { bubbles: true }));
       await view.settle();
 
       // 点右上角关闭
@@ -154,6 +171,7 @@ describe("EditNameDialog 保存", () => {
       // afterClose 在离场过渡结束后触发，清空输入
       await waitFor(() => input()?.value === "");
       expect(input()!.value).toBe("");
+      expect(filterInput()!.value).toBe("");
     } finally {
       view.unmount();
     }

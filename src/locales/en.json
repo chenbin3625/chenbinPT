@@ -716,11 +716,13 @@
   "SearchResultSnapshot": {
     "EditNameDialog": {
       "snapshotName": "Snapshot Name",
-      "title": "Rename Search Snapshot"
+      "title": "Edit Search Snapshot",
+      "filter": "Snapshot Filter",
+      "filterHint": "Leave empty to open the snapshot without a filter; filters in the URL take precedence"
     },
     "table": {
       "action": {
-        "editTitle": "Edit Title",
+        "editTitle": "Edit Snapshot",
         "view": "View"
       },
       "filterLabel": "Filter by snapshot name",
@@ -987,7 +989,8 @@
       },
       "treatTTQueryAsImdbSearch": "Treat tt\\d\\{7,8\\} search terms directly as IMDb search",
       "enableMediaServerCrossCheck": "Cross-check search results against Media Servers (Emby/Jellyfin/Plex)",
-      "enableDownloaderCrossCheck": "Cross-check search results against enabled Downloaders (seeding/downloading badges)"
+      "enableDownloaderCrossCheck": "Cross-check search results against enabled Downloaders (seeding/downloading badges)",
+      "saveLastSearchFilterMessage": "Only filters you type manually or set via the filter bar or quick tag filter are remembered; filters restored from the URL or a search snapshot do not overwrite it."
     },
     "tab": {
       "backup": "Backup & Restore",

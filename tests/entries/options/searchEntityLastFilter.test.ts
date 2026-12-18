@@ -56,8 +56,7 @@ vi.mock("@/options/stores/runtime.ts", () => ({ useRuntimeStore: () => mocks.run
 /** 每个用例都重新求值 filter.ts（模块求值期的行为正是本缺陷的现场） */
 async function loadFilter() {
   vi.resetModules();
-  const module = await import("@/options/views/Overview/SearchEntity/utils/filter.ts");
-  return module.tableCustomFilter;
+  return await import("@/options/views/Overview/SearchEntity/utils/filter.ts");
 }
 
 /** 模拟 metadata store 的 chrome.storage 水合完成 */
@@ -82,7 +81,7 @@ afterEach(() => {
 
 describe("V-5：恢复完成后才初始化筛选词", () => {
   it("水合完成前是空串，完成后灌入上次筛选与高级筛选字典", async () => {
-    const filter = await loadFilter();
+    const { tableCustomFilter: filter } = await loadFilter();
     expect(filter.tableWaitFilterRef.value).toBe("");
 
     mocks.state.lastSearchFilter = "tags:uhd status:seeding";
@@ -97,7 +96,7 @@ describe("V-5：恢复完成后才初始化筛选词", () => {
     mocks.configStore.searchEntity.saveLastFilter = false;
     mocks.state.lastSearchFilter = "tags:uhd";
 
-    const filter = await loadFilter();
+    const { tableCustomFilter: filter } = await loadFilter();
     await finishStoreRestore();
 
     expect(filter.tableWaitFilterRef.value).toBe("");
@@ -105,7 +104,7 @@ describe("V-5：恢复完成后才初始化筛选词", () => {
   });
 
   it("输入框已有内容时不覆盖", async () => {
-    const filter = await loadFilter();
+    const { tableCustomFilter: filter } = await loadFilter();
     filter.tableWaitFilterRef.value = "user-typed";
 
     mocks.state.lastSearchFilter = "tags:uhd";
@@ -125,15 +124,22 @@ describe("V-5：恢复完成后才初始化筛选词", () => {
     expect(mocks.state.setLastSearchFilter).not.toHaveBeenCalled();
   });
 
-  it("用户改动筛选时照旧写入（不会因为上面的抑制而漏写）", async () => {
-    const filter = await loadFilter();
+  it("用户主动设置筛选词时经防抖写入（程序化改 ref 不写）", async () => {
+    const { tableCustomFilter: filter, recordUserSearchFilter } = await loadFilter();
     mocks.state.lastSearchFilter = "tags:uhd";
     await finishStoreRestore();
 
+    // 程序化恢复 / 写回（直接改 ref）不应写入 lastSearchFilter
     filter.tableWaitFilterRef.value = "site:mteam tags:uhd";
     vi.advanceTimersByTime(1000);
     await nextTick();
+    expect(mocks.state.setLastSearchFilter).not.toHaveBeenCalled();
 
+    // 用户主动输入通过 recordUserSearchFilter 记录，并经过防抖
+    recordUserSearchFilter("site:mteam tags:uhd");
+    expect(mocks.state.setLastSearchFilter).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(500);
+    await nextTick();
     expect(mocks.state.setLastSearchFilter).toHaveBeenCalledWith("site:mteam tags:uhd");
   });
 });

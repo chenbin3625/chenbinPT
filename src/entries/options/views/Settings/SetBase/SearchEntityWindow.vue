@@ -181,7 +181,13 @@ const hiddenTagNamesText = computed({
 
         <div class="ptd-settings-row">
           <a-typography-text>{{ t("SetBase.searchEntity.saveLastSearchFilter") }}</a-typography-text>
-          <a-switch v-model:checked="config.searchEntity.saveLastFilter" />
+          <a-flex align="center" :gap="8">
+            <a-tooltip placement="bottom" :overlay-style="{ maxWidth: '400px' }">
+              <template #title>{{ t("SetBase.searchEntity.saveLastSearchFilterMessage") }}</template>
+              <QuestionCircleOutlined :style="{ color: infoIconColor }" />
+            </a-tooltip>
+            <a-switch v-model:checked="config.searchEntity.saveLastFilter" />
+          </a-flex>
         </div>
 
         <div class="ptd-settings-row">

@@ -5,7 +5,7 @@
  * - OPTIONSSHELL-1：DeleteDialog 不再用 Promise.allSettled 吞掉删除失败；
  * - OPTIONSSHELL-2：单个站点定义缺失不再让整张 siteHostMap/siteNameMap 停在旧值，siteIndex 仍同步且提示一次；
  * - OPTIONSSHELL-4：addSite({ reBuildMap:false }) 返回前必须已把站点配置交给持久化层（一键导入的 URL 探测）；
- * - OPTIONSSHELL-5：editSearchSnapshotDataName 对已删除快照的存在性守卫（对齐 simplePatch 的 V-6）；
+ * - OPTIONSSHELL-5：editSearchSnapshotMetadata 对已删除快照的存在性守卫（对齐 simplePatch 的 V-6）；
  * - OPTIONSSHELL-7：saveSearchSnapshotData 先落外部数据、成功后才登记内存元数据，失败要提示而不是留幽灵快照。
  *
  * 依赖处理与 metadataSearchSolution.test.ts 保持一致：`@ptd/site` 只暴露 metadata.ts 真正用到的两个
@@ -228,21 +228,24 @@ describe("metadata store 修复（OPTIONSSHELL-2/4/5/7）", () => {
     const snackbarSpy = vi.spyOn(useRuntimeStore(), "showSnackbar");
     const saveSpy = vi.spyOn(store, "$save").mockResolvedValue(undefined);
 
-    await expect(store.editSearchSnapshotDataName("ghost-snapshot", "新名字")).resolves.toBeUndefined();
+    await expect(
+      store.editSearchSnapshotMetadata("ghost-snapshot", { name: "新名字", filter: "tags:Free" }),
+    ).resolves.toBeUndefined();
 
     expect(snackbarSpy).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(600);
     expect(saveSpy).not.toHaveBeenCalled();
   });
 
-  it("OPTIONSSHELL-5：快照存在时正常改名并在去抖窗口后落盘", async () => {
+  it("OPTIONSSHELL-5：快照存在时正常改名 / 改筛选词（去掉 site:）并在去抖窗口后落盘", async () => {
     const store = await createMetadataStore();
     store.snapshots["snap1"] = { id: "snap1", name: "旧名字", createdAt: 0, recordCount: 0 } as any;
     const saveSpy = vi.spyOn(store, "$save").mockResolvedValue(undefined);
 
-    await store.editSearchSnapshotDataName("snap1", "新名字");
+    await store.editSearchSnapshotMetadata("snap1", { name: "新名字", filter: " site:mteam tags:Free " });
 
     expect(store.snapshots.snap1.name).toBe("新名字");
+    expect(store.snapshots.snap1.filter).toBe("tags:Free");
     await vi.advanceTimersByTimeAsync(600);
     expect(saveSpy).toHaveBeenCalledTimes(1);
   });
@@ -277,11 +280,11 @@ describe("metadata store 修复（OPTIONSSHELL-2/4/5/7）", () => {
       return undefined;
     });
 
-    await store.saveSearchSnapshotData("首条");
+    await store.saveSearchSnapshotData("首条", "site:mteam tags:Free");
 
     expect(snapshotsWhenSend).toBe(0); // 写外部数据时内存里还没有元数据（修复前是 1）
     const saved = Object.values(store.snapshots);
     expect(saved).toHaveLength(1);
-    expect(saved[0]).toMatchObject({ name: "首条", recordCount: 2 });
+    expect(saved[0]).toMatchObject({ name: "首条", recordCount: 2, filter: "tags:Free" });
   });
 });

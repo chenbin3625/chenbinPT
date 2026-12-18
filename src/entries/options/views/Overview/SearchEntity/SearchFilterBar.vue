@@ -8,7 +8,11 @@ import { ETorrentStatus, sortTorrentTags } from "@ptd/site";
 import { formatDate } from "@/options/utils.ts";
 import { useMetadataStore } from "@/options/stores/metadata.ts";
 import SiteName from "@/options/components/SiteName.vue";
-import { tableCustomFilter, updateTableFilterNow as updateTableFilterValueFn } from "./utils/filter.ts";
+import {
+  recordUserSearchFilter,
+  tableCustomFilter,
+  updateTableFilterNow as updateTableFilterValueFn,
+} from "./utils/filter.ts";
 
 type KeywordField = "site" | "tags" | "status" | "text";
 type RangeField = "time" | "size" | "seeders" | "leechers" | "completed";
@@ -18,6 +22,15 @@ type DatePreset = "today" | "week" | "month" | "year" | "last7";
 const { t } = useI18n();
 const metadataStore = useMetadataStore();
 const { advanceFilterDictRef, advanceItemPropsRef, tableWaitFilterRef, buildFilterDictFn } = tableCustomFilter;
+/**
+ * 用户操作改变了筛选字典：立即刷新筛选串（绕过防抖），并登记为用户主动设置的筛选词
+ * （#1480，只有这类值才会写回 lastSearchFilter）。
+ */
+function applyUserFilterChange() {
+  updateTableFilterValueFn();
+  recordUserSearchFilter(tableWaitFilterRef.value);
+}
+
 const filterInput = ref<{ focus: () => void } | null>(null);
 const showPresetsPopover = ref(false);
 const newPresetName = ref("");
@@ -91,7 +104,7 @@ function setKeywords(field: KeywordField, kind: "required" | "exclude", values: 
     field,
     kind === "required" ? "exclude" : "required",
   ).filter((value) => !values.includes(value));
-  updateTableFilterValueFn();
+  applyUserFilterChange();
 }
 
 function toggleKeyword(field: KeywordField, value: string, checked: boolean) {
@@ -116,7 +129,7 @@ function selectedThreshold(field: RangeField): number | "all" | "custom" {
 
 function setThreshold(field: RangeField, value: number) {
   advanceFilterDictRef.value[field] = field === "size" ? [0, value] : [value, Infinity];
-  updateTableFilterValueFn();
+  applyUserFilterChange();
 }
 
 function clearField(field: FilterField) {
@@ -131,14 +144,14 @@ function clearField(field: FilterField) {
     // OPTIONSOVERVIEW-8：清空后不再属于任何预设，否则记忆的 preset 会被下一次区间复用
     if (field === "time") chosenDatePreset.value = null;
   }
-  updateTableFilterValueFn();
+  applyUserFilterChange();
 }
 
 function clearAllFilters() {
   chosenDatePreset.value = null;
   buildFilterDictFn("");
   tableWaitFilterRef.value = "";
-  updateTableFilterValueFn();
+  applyUserFilterChange();
   filterInput.value?.focus();
 }
 
@@ -187,7 +200,7 @@ function setDate(preset: DatePreset) {
   const start = dateStart(preset);
   chosenDatePreset.value = { preset, start };
   advanceFilterDictRef.value.time = [start, Infinity];
-  updateTableFilterValueFn();
+  applyUserFilterChange();
 }
 
 function setCustomDate(values: [dayjs.Dayjs, dayjs.Dayjs] | null) {
@@ -195,7 +208,7 @@ function setCustomDate(values: [dayjs.Dayjs, dayjs.Dayjs] | null) {
   advanceFilterDictRef.value.time = values
     ? [values[0].startOf("day").valueOf(), values[1].endOf("day").valueOf()]
     : [-Infinity, Infinity];
-  updateTableFilterValueFn();
+  applyUserFilterChange();
 }
 
 const customDateValue = computed<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(() => {
@@ -217,6 +230,7 @@ function label(field: FilterField) {
 function setFilterText(value: string) {
   tableWaitFilterRef.value = value;
   buildFilterDictFn(value);
+  recordUserSearchFilter(value);
 }
 
 function firstValue(field: FilterField): string {

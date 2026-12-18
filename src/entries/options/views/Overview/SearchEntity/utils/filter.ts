@@ -1,4 +1,5 @@
-import { computed, toRaw, watch, type Ref } from "vue";
+import { computed, toRaw, type Ref } from "vue";
+import { useDebounceFn } from "@vueuse/core";
 import { ITorrentTag } from "@ptd/site";
 
 import { routerInstance } from "@/options/plugins/router.ts";
@@ -66,6 +67,16 @@ export function updateTableFilterNow() {
 }
 
 /**
+ * 立即应用指定筛选词（重建高级筛选字典并同步防抖后的 tableFilterRef），供快照切换等
+ * 需要跳过 500ms 防抖、避免把旧筛选词经 watch(tableFilterRef) 写回地址栏的场景。
+ */
+export function applyTableFilterNow(filters: string) {
+  tableCustomFilter.buildFilterDictFn(filters);
+  tableCustomFilter.tableWaitFilterRef.value = filters;
+  writableTableFilterRef.value = filters;
+}
+
+/**
  * 当前处于「必选」状态的标签名（供视图高亮已激活的标签）。
  * 返回拷贝：调用方是 computed，不能让外部拿到字典里那个可变数组的引用。
  */
@@ -104,6 +115,7 @@ export function toggleTagFilter(tagName: string): boolean {
   }
 
   updateTableFilterNow();
+  recordUserSearchFilter(tableCustomFilter.tableWaitFilterRef.value);
 
   return active;
 }
@@ -134,6 +146,12 @@ function restoreLastSearchFilterIfReady() {
   const routeQuery = routerInstance.currentRoute.value.query;
   if (routeQuery.filters !== undefined) return;
 
+  // 快照自带筛选词时也除外：那是比 lastSearchFilter 更高优先级的值，由 Index.vue 的 applySnapshotFilter 应用
+  // （空串同样是明确保存的值，此时不要再被 lastSearchFilter 覆盖）。
+  const snapshotValue = Array.isArray(routeQuery.snapshot) ? routeQuery.snapshot[0] : routeQuery.snapshot;
+  const snapshotId = typeof snapshotValue === "string" && snapshotValue ? snapshotValue : undefined;
+  if (snapshotId && typeof metadataStore.snapshots?.[snapshotId]?.filter === "string") return;
+
   // 顺序：先构建高级筛选字典（对话框勾选状态），再写入输入框。
   // 赋值是程序化的，不会触发 a-input 的 @update:value，因此字典只能由这里显式构建。
   tableCustomFilter.buildFilterDictFn(lastSearchFilter);
@@ -152,13 +170,23 @@ if (typeof configStore.$onReady === "function") {
   });
 }
 
-watch(tableCustomFilter.tableFilterRef, (newValue) => {
-  if (configStore.searchEntity.saveLastFilter) {
-    // 上面的恢复会触发一次 watcher（值等于持久化值）：此时无需回写 ——
-    // setLastSearchFilter 会剥掉 `site:` 前缀，回写只会多出一次整状态写入。
-    if (newValue === metadataStore.lastSearchFilter) return;
+/**
+ * 保存「上一次使用的搜索筛选词」（ #1480 ）。
+ *
+ * 只有用户主动设置的筛选词才记录：手动输入输入框、操作筛选条、点击标签快捷筛选。
+ * 从地址栏 `?filters=`、快照保存的筛选词恢复的值，以及 doSearch 清理站点关键词、
+ * 快速站点筛选等程序化重写的值都不记录 —— 否则打开过的链接 / 快照会把
+ * 「上一次使用」污染成别人的筛选词。
+ *
+ * 写成防抖而不是监听 tableFilterRef：监听拿到的是「落地值」，无法区分它来自用户输入还是程序化恢复
+ * （恢复本身也不能触发回声写入）。
+ */
+const debouncedSaveLastSearchFilter = useDebounceFn((filter: string) => {
+  if (!configStore.searchEntity.saveLastFilter) return;
+  void metadataStore.setLastSearchFilter(filter);
+}, 500);
 
-    // noinspection JSIgnoredPromiseFromCall
-    metadataStore.setLastSearchFilter(newValue);
-  }
-});
+/** 用户主动设置筛选词（输入框手动输入、筛选条或标签快捷筛选）时调用，按 saveLastFilter 开关记录 */
+export function recordUserSearchFilter(filter: string) {
+  void debouncedSaveLastSearchFilter(filter);
+}

@@ -716,11 +716,13 @@
   "SearchResultSnapshot": {
     "EditNameDialog": {
       "snapshotName": "快照名称",
-      "title": "搜索快照重命名"
+      "title": "编辑搜索快照",
+      "filter": "快照筛选词",
+      "filterHint": "留空则打开该快照时不使用筛选词；地址栏带有 filters 时以地址栏为准"
     },
     "table": {
       "action": {
-        "editTitle": "编辑标题",
+        "editTitle": "编辑快照",
         "view": "查看"
       },
       "filterLabel": "快照名称过滤",
@@ -987,7 +989,8 @@
       },
       "treatTTQueryAsImdbSearch": "是否将 tt\\d\\{7,8\\} 的搜索词直接视为 IMDb 搜索",
       "enableMediaServerCrossCheck": "聚合搜索时联动媒体库（Emby/Jellyfin/Plex）查重提示",
-      "enableDownloaderCrossCheck": "聚合搜索时联动已启用下载器标注做种/下载中状态"
+      "enableDownloaderCrossCheck": "聚合搜索时联动已启用下载器标注做种/下载中状态",
+      "saveLastSearchFilterMessage": "只记录你手动输入、或用筛选条/标签快捷筛选设置的筛选词；从地址栏 filters、搜索快照恢复的筛选词不会覆盖它。"
     },
     "tab": {
       "backup": "备份恢复",

@@ -1206,7 +1206,11 @@ export const useMetadataStore = defineStore("metadata", {
       scheduleMetadataSave(this);
     },
 
-    async saveSearchSnapshotData(name: string) {
+    /**
+     * 保存搜索快照。filter 为保存时结果页的筛选词（ #1480 ），随快照元信息一起保存，
+     * 这样重新打开快照时可以恢复当时的视图；快照数据本身（结果集）仍由 sendMessage 落到 storage。
+     */
+    async saveSearchSnapshotData(name: string, filter?: string) {
       const runtimeStorage = useRuntimeStore();
       const searchSnapshotData = runtimeStorage.search;
 
@@ -1234,12 +1238,17 @@ export const useMetadataStore = defineStore("metadata", {
         name,
         createdAt: Date.now(),
         recordCount: searchSnapshotData.searchResult.length,
+        filter: sanitizeSearchFilter(filter),
       };
 
       scheduleMetadataSave(this);
     },
 
-    async editSearchSnapshotDataName(id: TSearchSnapshotKey, name: string) {
+    /**
+     * 编辑快照的名称与筛选词（ #1480 ）。filter 传入空串表示该快照明确不使用筛选词，
+     * 不传则保持原值（旧快照的元信息里没有 filter 字段，仍走 lastSearchFilter 兜底）。
+     */
+    async editSearchSnapshotMetadata(id: TSearchSnapshotKey, data: { name: string; filter?: string }) {
       // OPTIONSSHELL-5：与 simplePatch(V-6) 对齐的存在性守卫。快照可能已在另一个标签页被删除
       // （调用方 EditNameDialog 的 dialogEnter 也只做 `?.` 读），旧实现裸解引用 this.snapshots[id]
       // 会抛 TypeError：改名静默丢失 + unhandled rejection。这里提示用户并放弃这次修改。
@@ -1252,7 +1261,8 @@ export const useMetadataStore = defineStore("metadata", {
         return;
       }
 
-      snapshot.name = name;
+      snapshot.name = data.name;
+      if (data.filter !== undefined) snapshot.filter = sanitizeSearchFilter(data.filter);
       scheduleMetadataSave(this);
     },
 
