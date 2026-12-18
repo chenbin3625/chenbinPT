@@ -1,6 +1,7 @@
 import { computed, toRaw, watch, type Ref } from "vue";
 import { ITorrentTag } from "@ptd/site";
 
+import { routerInstance } from "@/options/plugins/router.ts";
 import { useConfigStore } from "@/options/stores/config.ts";
 import { useRuntimeStore } from "@/options/stores/runtime.ts";
 import { useMetadataStore } from "@/options/stores/metadata.ts";
@@ -127,6 +128,11 @@ function restoreLastSearchFilterIfReady() {
   const lastSearchFilter = metadataStore.lastSearchFilter?.trim();
   // 输入框已有内容（例如本轮 flush 搜索刚重置出的筛选串）时不覆盖
   if (!lastSearchFilter || tableCustomFilter.tableWaitFilterRef.value) return;
+
+  // 地址栏 filters 优先级最高（含 `?filters=` 空串）：有值时不再用 lastSearchFilter 兜底，
+  // 由 SearchEntity/Index.vue 把地址栏的筛选词应用到输入框与高级筛选字典。
+  const routeQuery = routerInstance.currentRoute.value.query;
+  if (routeQuery.filters !== undefined) return;
 
   // 顺序：先构建高级筛选字典（对话框勾选状态），再写入输入框。
   // 赋值是程序化的，不会触发 a-input 的 @update:value，因此字典只能由这里显式构建。
