@@ -376,7 +376,7 @@ if (typeof globalThis.chrome?.notifications?.onClicked?.addListener === "functio
     if (!notificationId.startsWith(UPDATE_NOTIFICATION_PREFIX)) {
       return;
     }
-    openOptionsPage("/set-base/update");
+    void openOptionsPage("/set-base/update");
     try {
       const clearResult = globalThis.chrome.notifications.clear(notificationId);
       if (clearResult && typeof (clearResult as unknown as Promise<unknown>).catch === "function") {

@@ -418,7 +418,7 @@ async function createSearchMenu(baseMenuId: string, options: ICreateSearchMenuOp
     contexts: ["selection"],
     ...extraCreateMenuProperties,
     onclick: (info) => {
-      openOptionsPage({
+      void openOptionsPage({
         path: "/search-entity",
         query: { search: selectionTextFilterFn(info), flush: 1 },
       });
@@ -446,7 +446,7 @@ async function createSearchMenu(baseMenuId: string, options: ICreateSearchMenuOp
         contexts: ["selection"],
         ...extraCreateMenuProperties,
         onclick: (info) => {
-          openOptionsPage({
+          void openOptionsPage({
             path: "/search-entity",
             query: { search: selectionTextFilterFn(info), plan: solution.id, flush: 1 },
           });
@@ -488,7 +488,7 @@ async function createSearchMenu(baseMenuId: string, options: ICreateSearchMenuOp
         contexts: ["selection"],
         ...extraCreateMenuProperties,
         onclick: (info) => {
-          openOptionsPage({
+          void openOptionsPage({
             path: "/search-entity",
             query: { search: selectionTextFilterFn(info), plan: `site:${site.id}`, flush: 1 },
           });
@@ -505,7 +505,7 @@ async function createSearchMenu(baseMenuId: string, options: ICreateSearchMenuOp
       contexts: ["selection"],
       ...extraCreateMenuProperties,
       onclick: (info) => {
-        openOptionsPage({
+        void openOptionsPage({
           path: "/search-entity",
           // 该菜单项可能继承 extraCreateMenuProperties 的 contexts:["link"]（豆瓣/IMDb），
           // 链接上下文没有选中文本，必须与同文件其它搜索项一致走 selectionTextFilterFn。
@@ -689,7 +689,7 @@ async function initContextMenus(tab: chrome.tabs.Tab) {
           title: chrome.i18n.getMessage("contextMenuSendToDownloaderAdvanced"),
           contexts: ["link"],
           onclick: (info) => {
-            openOptionsPage({ path: "/link-push", query: { link: info.linkUrl! } });
+            void openOptionsPage({ path: "/link-push", query: { link: info.linkUrl! } });
           },
         });
 
