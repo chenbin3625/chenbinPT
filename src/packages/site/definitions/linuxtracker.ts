@@ -6,10 +6,15 @@ import { type ISiteMetadata } from "../types";
 /**
  * 分类 id 直接用站点 `?category=<数字id>` 的口径。
  *
- * 全量同步：站点 `/torrents/` 页面自带的分类 `<select>` 共 **361 个选项**
+ * 全量同步：站点 `/torrents/` 页面自带的分类 `<select>` 共 **365 个选项**
  * （id + 名称），是权威清单。本表按其 **DOM 顺序**（字母序，`Other distros` 尾部收尾）原样收录。
  *
- * 2026-11-29 再同步（352 → 361）：站点新增 9 个发行版分类，另有 1 项改名。
+ * 2026-12-17 再同步（363 → 365）：
+ * 新增 2 项（61 Lunar Linux、62 B1ackOS，Jackett 同步报出）；改名 0 项；0 删除。
+ * 2026-12-11 再同步（361 → 363）：
+ * 新增 2 项（59 Proton OS、60 RuscaLinux）；
+ * 改名 0 项；0 删除。
+ * 注：本站 Jackett 的 categorymappings 长期滞后，因此每轮都以**站点 select 实际内容**为准。
  */
 const categories: Array<{ name: string; value: number }> = [
   { name: "4MLinux", value: 2002 },
@@ -39,6 +44,7 @@ const categories: Array<{ name: string; value: number }> = [
   { name: "Austrumi", value: 56 },
   { name: "AV Linux", value: 2012 },
   { name: "AxOS", value: 51 },
+  { name: "B1ackOS", value: 62 },
   { name: "Backbox", value: 1231 },
   { name: "BackSlash Linux", value: 2219 },
   { name: "Basalt Linux", value: 43 },
@@ -186,6 +192,7 @@ const categories: Array<{ name: string; value: number }> = [
   { name: "Live Raizo", value: 2191 },
   { name: "Livecd", value: 316 },
   { name: "Lubuntu", value: 1218 },
+  { name: "Lunar Linux", value: 61 },
   { name: "LXLE", value: 2068 },
   { name: "Lyra OS", value: 41 },
   { name: "Mabox Linux", value: 2296 },
@@ -258,6 +265,7 @@ const categories: Array<{ name: string; value: number }> = [
   { name: "Porteus Kiosk", value: 2107 },
   { name: "PrimTux", value: 2209 },
   { name: "Project Trident", value: 2247 },
+  { name: "Proton OS", value: 59 },
   { name: "Proxmox", value: 1230 },
   { name: "Puppy", value: 452 },
   { name: "PureOS", value: 2221 },
@@ -284,6 +292,7 @@ const categories: Array<{ name: string; value: number }> = [
   { name: "Rocky Linux", value: 32 },
   { name: "Rosa", value: 1223 },
   { name: "Runtu", value: 2117 },
+  { name: "RuscaLinux", value: 60 },
   { name: "Sabayon", value: 14 },
   { name: "Salentos", value: 2118 },
   { name: "Salix", value: 477 },

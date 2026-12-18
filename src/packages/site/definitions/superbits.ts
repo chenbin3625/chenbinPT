@@ -37,7 +37,7 @@ export const siteMetadata: ISiteMetadata = {
   type: "private",
   schema: "Rartracker",
 
-  urls: ["uggcf://fhcreovgf.bet/"],
+  urls: ["uggcf://fhcreovgf.bet/", "uggcf://fhcreovgf.pp/"],
 
   // D-5：分类走 categories[]=<id>（Jackett superbits.yml 的 $raw），section 固定为 all。
   // 原先把 section 的取值（nytt/p2p/…，是页面而不是分类）当成分类，并以 append 发出 sectionnytt=1 这类无效参数。

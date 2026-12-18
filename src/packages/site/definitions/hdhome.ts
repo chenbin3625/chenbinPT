@@ -366,7 +366,7 @@ export const siteMetadata: ISiteMetadata = {
       },
     },
     donorConfig: {
-      ...SchemaMetadata.userInfo.donorConfig,
+      isAccountKept: true, // 黄星用户永久保号
       bonusPerHourMultiplier: 1, // 下面的解析方法已能正确选中加倍后的时魔
     },
   },
