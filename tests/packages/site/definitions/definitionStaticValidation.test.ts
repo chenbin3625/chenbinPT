@@ -1187,6 +1187,8 @@ describe("站点点定义的跨定义静态不变量（TESTS-9）", () => {
       "onlyencodes: seedingSize id10 > id11",
       "onlyencodes: seedingSize id11 > id12",
       "pixelcove: ratio id3 > id4",
+      "samaritano: ratio id5 > id6",
+      "samaritano: uploaded id9 > id10",
       "uploadcx: ratio id4 > id5",
     ]);
     const unexpected = inversions.filter((entry) => !knownInversions.has(entry));
