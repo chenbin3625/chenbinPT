@@ -1066,11 +1066,15 @@ const sizeGroupColors = computed(() => {
     }
   }
 
-  // 按 size 升序编号（仅在 count > 1 时才画出色条）
+  // 按 size 升序编号，且只有 count > 1 的分组才画出色条；色条下标只在这些「画得出来」的分组之间递增，
+  // 这样筛选后相邻的两个分组一定不同色（ #1790 ）。
+  // 旧实现用全部分组的 index 取模：筛掉 count=1 的分组后，原本相隔 >=8 个分组的两组可能相邻并撞色，
+  // 看起来像「同大小」，反而失去区分作用。
+  let colorIndex = 0;
   [...groups.entries()]
     .sort(([, a], [, b]) => a.size - b.size)
-    .forEach(([key, { count }], index) => {
-      if (count > 1) colors.set(key, sizeGroupPalette[index % sizeGroupPalette.length]!);
+    .forEach(([key, { count }]) => {
+      if (count > 1) colors.set(key, sizeGroupPalette[colorIndex++ % sizeGroupPalette.length]!);
     });
 
   return colors;
