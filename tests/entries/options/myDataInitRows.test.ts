@@ -23,6 +23,7 @@ const siteMeta = (id: string) => ({
   combinedSiteName: id,
   isDead: false,
   isOffline: false,
+  hasUserInfo: true,
 });
 
 describe("MyData initTableData", () => {
