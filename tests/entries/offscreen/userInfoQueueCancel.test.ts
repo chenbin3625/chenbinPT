@@ -1,13 +1,14 @@
 /**
  * 用户信息刷新队列「取消」回归测试（见 B-12）。
  *
- * 缺陷：`cancelUserInfoQueue` 调 `flushQueue.clear()`，而 p-queue@9 的 `clear()` 只是把内部队列
+ * 缺陷：`cancelUserInfoQueue` 曾调 `flushQueue.clear()`，而 p-queue@9 的 `clear()` 只是把内部队列
  * 换成一个新队列，**不 settle** 被丢弃任务的 promise（源码注释只承诺 empty/idle 事件）。
  * 于是 `await flushQueue.add(...)` 永不返回 → SW 侧 `await sendMessage("getSiteUserInfoResult", …)`
  * 永不返回 → `try/finally` 到不了 `releaseLock`，`userInfoAutoFlushLock` 被占到 TTL 过期。
  *
  * 修复：入队时带上批次 AbortSignal，取消时以 AbortError abort，保证每个 add() 的 promise 都有归宿。
- * 本文件第一条用例用真实 p-queue 复现「clear() 会让 add() 悬挂」作为对照，其余用例钉住修复后的行为。
+ * 本文件第一条用例钉住当前 p-queue 的 clear() 语义（v10 起被丢弃任务以 AbortError settle），
+ * 其余用例钉住修复后的行为。
  */
 import { describe, expect, it, vi } from "vitest";
 import PQueue from "p-queue";
@@ -62,7 +63,7 @@ function settleState(promise: Promise<unknown>): Promise<{ state: "fulfilled" | 
 }
 
 describe("cancelUserInfoQueue（B-12）", () => {
-  it("对照：真实 p-queue 的 clear() 会让被丢弃任务的 add() promise 永久悬挂", async () => {
+  it("对照：p-queue@10 的 clear() 会让被丢弃任务的 add() promise 以 AbortError settle", async () => {
     const queue = new PQueue({ concurrency: 1 });
     let release!: () => void;
     const gate = new Promise<void>((resolve) => {
@@ -79,7 +80,8 @@ describe("cancelUserInfoQueue（B-12）", () => {
       settleState(discarded),
       flushMicrotasks().then(() => "still-pending" as const),
     ]);
-    expect(discardedState, "clear() 不会 settle 被丢弃的任务（这正是修复前锁被占死的根因）").toBe("still-pending");
+    expect(discardedState).not.toBe("still-pending");
+    expect(discardedState).toMatchObject({ state: "rejected", reason: { name: "AbortError" } });
 
     release();
     await running;

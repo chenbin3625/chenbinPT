@@ -14,7 +14,9 @@ vi.mock("@/messages.ts", () => ({ sendMessage: sendMessageMock, onMessage: vi.fn
 const { default: Dialog } = await import("@/options/views/Settings/SetBackup/LocalExportConfirmDialog.vue");
 const { i18nInstance } = await import("@/options/plugins/i18n.ts");
 
-afterEach(() => {
+afterEach(async () => {
+  // 等 antd 弹窗的过渡动画结束再拆文档，避免过渡回调在 happy-dom 环境销毁后访问 document。
+  await new Promise((resolve) => setTimeout(resolve, 400));
   sendMessageMock.mockReset();
   localStorage.removeItem("ptd.backup.localExportFields");
   document.body.innerHTML = "";

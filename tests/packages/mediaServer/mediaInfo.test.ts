@@ -257,10 +257,10 @@ describe("MediaBrowser（Emby / Jellyfin）条目映射", () => {
     });
 
     const [item] = (await server.getSearchResult()).items;
-    // url-join 会把 `/web/#/` 归一成 `/web#/`（移植前就是这样，Jellyfin Web 两种写法都能打开）
-    expect(item.tags?.[0].url).toBe("https://media.example/web#/list?genreId=7&serverId=server-1");
+    // url-join 6 起保留 `/web/#/`（Jellyfin Web 的 hash 路由；两种写法都能打开，这里钉住实际输出）
+    expect(item.tags?.[0].url).toBe("https://media.example/web/#/list?genreId=7&serverId=server-1");
     expect(item.tags?.[0].url).not.toContain("list.html");
-    expect(item.url).toBe("https://media.example/web#/details?id=item-1&serverId=server-1");
+    expect(item.url).toBe("https://media.example/web/#/details?id=item-1&serverId=server-1");
   });
 
   it.each([
