@@ -109,11 +109,17 @@ function collectSourceFiles(root: string): string[] {
   return files.sort();
 }
 
-function computeSourceHash(root: string): string {
+function computeSourceHash(context: IGenerateSiteIndexContext): string {
   const hash = crypto.createHash("sha256");
   hash.update(`v${INDEX_FORMAT_VERSION}`);
-  for (const file of collectSourceFiles(root)) {
-    hash.update(path.relative(root, file).replace(/\\/g, "/"));
+  // 站点定义 / schema 允许通过 VITE_* 编译期宏控制元数据（如 VITE_ENABLE_AVISTAZ_USER_INFO_FETCHING），
+  // 必须纳入缓存 key，否则切换宏编译时会命中旧磁盘索引。
+  const viteEnvEntries = Object.entries(context.env ?? {})
+    .filter(([key]) => key.startsWith("VITE_"))
+    .sort(([a], [b]) => a.localeCompare(b));
+  hash.update(JSON.stringify(viteEnvEntries));
+  for (const file of collectSourceFiles(context.root)) {
+    hash.update(path.relative(context.root, file).replace(/\\/g, "/"));
     hash.update(fs.readFileSync(file));
   }
   return hash.digest("hex").slice(0, 32);
@@ -220,6 +226,10 @@ export interface IGenerateSiteIndexContext {
   mode: string;
   define: Record<string, any>;
   alias: AliasOptions | undefined;
+  /** 主构建解析到的环境变量（用于站点定义的 VITE_* 编译期宏与索引缓存 key） */
+  env?: Record<string, any>;
+  /** 主构建的 envDir，嵌套构建按同一目录读取 .env 中的 VITE_* 宏 */
+  envDir?: string;
 }
 
 /**
@@ -262,6 +272,7 @@ export async function buildAllSiteMetadataIndex() {
       configFile: false,
       root,
       mode: context.mode,
+      ...(context.envDir ? { envDir: context.envDir } : {}),
       logLevel: "error",
       publicDir: false,
       define: { ...FALLBACK_DEFINE, ...context.define },
@@ -342,11 +353,13 @@ export function vitePluginGenerateSiteIndex(options: IVitePluginGenerateSiteInde
     mode: options.context?.mode ?? config?.mode ?? "production",
     define: { ...config?.define, ...options.context?.define },
     alias: options.context?.alias ?? config?.resolve?.alias,
+    env: { ...config?.env, ...options.context?.env },
+    envDir: options.context?.envDir ?? (typeof config?.envDir === "string" ? config.envDir : undefined),
   });
 
   const loadIndex = (): Promise<TGeneratedSiteMetadataIndex> => {
     const context = resolveContext();
-    const sourceHash = computeSourceHash(context.root);
+    const sourceHash = computeSourceHash(context);
 
     let promise = generatedIndexBySourceHash.get(sourceHash);
     if (!promise) {
