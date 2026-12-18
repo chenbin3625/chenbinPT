@@ -195,7 +195,7 @@ export function isFlushQuery(value: unknown): boolean {
  * `flush` 摘掉：`doSearch` 只负责入队，入队完成就摘 flush 的话，搜索进行中刷新页面会被
  * 当成「上一次搜索已完成」，把部分结果当完整结果展示（且计划被标成 userCancel 不再重试）。
  *
- * 依赖 p-queue 的事件顺序：模块底部注册的 `searchQueue.on("idle", ...)`（把
+ * 依赖 p-queue 的事件顺序：模块底部注册的 `searchQueue.addEventListener("idle", ...)`（把
  * `isSearching` 置 false、写 `endAt`、构建高级筛选词）先于 `onIdle()` 的内部监听执行，
  * 因此 await 返回时 store 已处于终态。
  */
@@ -358,7 +358,7 @@ export function summarizeSearchResultForLog(
   };
 }
 
-searchQueue.on("active", () => {
+searchQueue.addEventListener("active", () => {
   runtimeStore.search.isSearching = true;
   // 启动后，根据 configStore 的值，自动更新 searchQueue 的并发数
   if (searchQueue.concurrency != configStore.searchEntity.queueConcurrency) {
@@ -374,7 +374,7 @@ searchQueue.on("active", () => {
   }
 });
 
-searchQueue.on("idle", () => {
+searchQueue.addEventListener("idle", () => {
   // 快照视图的数据来自快照，不是本轮实时搜索的产物：不要让「上一轮实时搜索收尾」写进来
   // （endAt / 高级筛选词都属于实时结果的状态）。
   if (isSnapshotView()) return;

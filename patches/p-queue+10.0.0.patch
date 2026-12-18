@@ -1,0 +1,15 @@
+diff --git a/node_modules/p-queue/dist/index.js b/node_modules/p-queue/dist/index.js
+--- a/node_modules/p-queue/dist/index.js
++++ b/node_modules/p-queue/dist/index.js
+@@ -82,7 +82,10 @@
+     constructor(options) {
+         super();
+         // Node.js warns when an event has more than 10 listeners, but many waiters, like `.onIdle()` calls, are normal. Not imported from `node:events`, so it still works in browsers.
+-        globalThis.process?.getBuiltinModule?.('node:events')?.setMaxListeners(Infinity, this); // eslint-disable-line n/prefer-global/process
++        try {
++            globalThis.process?.getBuiltinModule?.('node:events')?.setMaxListeners(Infinity, this); // eslint-disable-line n/prefer-global/process
++        }
++        catch {}
+         // Defaults in destructuring also apply to an option that is `undefined`, like `{concurrency: options.concurrency}` without a value.
+         const { carryoverIntervalCount = false, intervalCap = Infinity, interval = 0, concurrency = Infinity, autoStart = true, queueClass = PriorityQueue, strict = false, timeout, } = options ?? {};
+         validateRateLimit(interval, intervalCap, strict);

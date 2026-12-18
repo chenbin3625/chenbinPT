@@ -7,3 +7,8 @@ Run `npm run test:security` after installation. It checks every locked installat
 in a subprocess with a timeout and also verifies ordinary extglob behavior.
 Version-only advisory scanners will still report the original package versions.
 Remove the patches only after an upstream update passes these checks.
+
+The p-queue patch guards its Node-only `setMaxListeners` call when the queue is
+constructed on a non-Node `EventTarget` implementation (for example happy-dom in
+Vitest), where `node:events` rejects the instance. It only suppresses that
+best-effort listener-limit hint and does not change queue behavior.

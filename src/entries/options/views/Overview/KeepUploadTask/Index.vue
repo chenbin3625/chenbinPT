@@ -530,7 +530,7 @@ async function copyLinksToClipboard(task: IKeepUploadTask) {
               :title="t('KeepUploadTask.setAsBaseTorrent')"
               type="link"
               size="small"
-              @click="setAsBaseTorrent(record, index)"
+              @click="setAsBaseTorrent(record, Number(index))"
             >
               <ArrowUpOutlined />
             </a-button>

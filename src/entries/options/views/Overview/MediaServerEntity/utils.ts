@@ -47,7 +47,7 @@ export const searchQueue = new PQueue({ concurrency: 1 }); // 默认设置为 1�
 let searchEpoch = 0;
 let activeSearchSelection = "";
 
-searchQueue.on("active", () => {
+searchQueue.addEventListener("active", () => {
   runtimeStore.mediaServerSearch.isSearching = true;
   // 启动后，根据 configStore 的值，自动更新 searchQueue 的并发数
   if (searchQueue.concurrency != configStore.mediaServerEntity.queueConcurrency) {
@@ -58,7 +58,7 @@ searchQueue.on("active", () => {
   }
 });
 
-searchQueue.on("idle", () => {
+searchQueue.addEventListener("idle", () => {
   runtimeStore.mediaServerSearch.isSearching = false;
 });
 
